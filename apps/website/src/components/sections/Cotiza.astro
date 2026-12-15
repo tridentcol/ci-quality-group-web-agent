@@ -457,10 +457,10 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
         pagina: location.pathname,
       };
       const key = form.dataset.key;
+      const subject = `Solicitud de cotización — ${data.nombre}`;
 
-      if (!key) {
-        // Sin servicio de envío configurado: abre el correo con el mensaje ya escrito.
-        const subject = `Solicitud de cotización — ${data.nombre}`;
+      // Respaldo: abre el correo de la persona con la solicitud ya escrita para gerencia.
+      const openMail = () => {
         const body = [
           `Nombre: ${data.nombre}`,
           `Correo: ${data.correo}`,
@@ -470,6 +470,10 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
           data.solicitud,
         ].join('\n');
         location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      };
+
+      if (!key) {
+        openMail();
         status.textContent = 'Se abrió su programa de correo con la solicitud lista. Solo pulse «Enviar».';
         return;
       }
@@ -477,32 +481,33 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
       button.disabled = true;
       label.textContent = 'Enviando…';
       try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: key,
-            subject: `Solicitud de cotización — ${data.nombre}`,
-            from_name: 'Web CI Quality Group',
-            // Al pulsar «Responder» en el correo, la respuesta va a quien escribió.
-            replyto: data.correo,
-            botcheck: (form.elements.namedItem('botcheck') as HTMLInputElement).checked,
-            Nombre: data.nombre,
-            Correo: data.correo,
-            Teléfono: data.telefono,
-            Solicitud: data.solicitud,
-            'Página de origen': data.pagina,
-          }),
-        });
+        // Envío como formulario (FormData), no como JSON: es una petición «simple» que el
+        // navegador manda sin consulta previa (preflight), que es la que puede bloquearse.
+        const fd = new FormData();
+        fd.append('access_key', key);
+        fd.append('subject', subject);
+        fd.append('from_name', 'Web CI Quality Group');
+        // Al pulsar «Responder» en el correo, la respuesta va a quien escribió.
+        fd.append('replyto', data.correo);
+        if ((form.elements.namedItem('botcheck') as HTMLInputElement).checked) fd.append('botcheck', 'on');
+        fd.append('Nombre', data.nombre);
+        fd.append('Correo', data.correo);
+        fd.append('Teléfono', data.telefono);
+        fd.append('Solicitud', data.solicitud);
+        fd.append('Página de origen', data.pagina);
+
+        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.success) throw new Error(json.message || String(res.status));
         form.reset();
         Object.keys(checks).forEach((n) => (form.elements.namedItem(n) as HTMLElement).removeAttribute('aria-invalid'));
         status.textContent = 'Recibimos su solicitud. Le responderemos pronto a su correo o teléfono.';
       } catch {
+        // Si el envío automático falla, la solicitud no se pierde: se abre el correo con todo escrito.
         status.classList.add('is-error');
         status.textContent =
-          'No pudimos enviar la solicitud. Inténtelo de nuevo o escríbanos por WhatsApp al 302 312 0099.';
+          'No pudimos enviarla automáticamente: abrimos su correo con la solicitud lista para gerencia. Solo pulse «Enviar». También puede escribirnos por WhatsApp al 302 312 0099.';
+        openMail();
       } finally {
         button.disabled = false;
         label.textContent = 'Enviar solicitud';
