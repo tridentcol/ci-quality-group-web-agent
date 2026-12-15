@@ -1,6 +1,5 @@
 ---
 import '../styles/globals.css';
-import ChatWidget from '../components/chat/ChatWidget.astro';
 
 interface Props {
   title?: string;
@@ -94,7 +93,8 @@ const jsonLd = {
   <body>
     <div class="ci-progress" aria-hidden="true"></div>
     <slot />
-    <ChatWidget />
+    <!-- El chat propio (components/chat/ChatWidget.astro) está desactivado: lo reemplaza el
+         chat de Cercanto (Angie). Para reactivarlo, volver a importar y renderizar <ChatWidget />. -->
     <script is:inline>
       // Al entrar sin ancla, empezar arriba (en el hero). No restaurar scroll previo
       // ni el de bfcache (móvil). scrollTo(0,0) es instantáneo (ignora smooth).
@@ -108,6 +108,36 @@ const jsonLd = {
     </script>
     <script>
       import '../scripts/motion';
+    </script>
+    <!-- Chat de Cercanto (agente «Angie»). Se carga desde app.cercanto.com para recibir
+         actualizaciones; color, nombre, saludo y posición se configuran en el panel de Cercanto. -->
+    <script is:inline src="https://app.cercanto.com/widget.js" data-tenant="org_3IFdC5ePH76m4sju7YY9w3Hbcwe" defer></script>
+    <!-- Abre el chat de Angie solo al entrar: únicamente en escritorio (en móvil el panel taparía
+         la página), a los 2,5 s y una sola vez por visita. El widget no trae esta opción, así que se
+         simula el toque en su burbuja (se busca por su aria-label «Abrir chat con …»). -->
+    <script is:inline>
+      (function () {
+        try {
+          if (sessionStorage.getItem('cq-angie-auto')) return;
+        } catch (e) {}
+        if (!window.matchMedia('(min-width: 1024px)').matches) return;
+        var tries = 0;
+        var t = setInterval(function () {
+          var bubble = document.querySelector('button[aria-label^="Abrir chat con"]');
+          if (!bubble) {
+            if (++tries > 60) clearInterval(t);
+            return;
+          }
+          clearInterval(t);
+          setTimeout(function () {
+            if (document.querySelector('iframe[title^="Chat con"]')) return; // ya lo abrió la persona
+            bubble.click();
+            try {
+              sessionStorage.setItem('cq-angie-auto', '1');
+            } catch (e) {}
+          }, 2500);
+        }, 250);
+      })();
     </script>
   </body>
 </html>

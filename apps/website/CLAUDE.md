@@ -58,7 +58,7 @@ siempre limpios (sin fragmentos `#`).
 - `src/components/sections/` — `Hero`,
   `Lineas` (carrusel de líneas), `Clientes`, `Cotiza` (bloque de contacto y cotización, id="cotiza", en todas las páginas)
 - `src/components/CircularArrow.astro` — ícono de marca
-- `src/components/chat/` — `ChatWidget.astro` (burbuja) + `chat-config.ts`
+- `src/components/chat/` — `ChatWidget.astro` (burbuja) + `chat-config.ts`. **Desactivado**: la web usa el chat de Cercanto (Angie), cargado en `BaseLayout.astro` desde `app.cercanto.com/widget.js`
 - `src/styles/globals.css` — tokens de diseño + reset
 - `public/videos/` — `hero.mp4`/`hero.webm`/`hero-poster.jpg` (video del hero, entregado)
 - `public/images/` — fotos por página (algunas PENDIENTES del cliente; hoy placeholders)
