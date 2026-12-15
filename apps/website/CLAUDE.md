@@ -105,7 +105,7 @@ contenido propio de la sección · Footer.
 |----------|-------------|
 | `PUBLIC_SITE_URL` | URL pública (canonical / OG). Default `https://ci-quality-group.com` |
 | `PUBLIC_CONTACT_EMAIL` | Correo de contacto mostrado. Placeholder `contacto@ci-quality-group.com` |
-| `PUBLIC_WEB3FORMS_KEY` | Clave de Web3Forms del formulario «Cotiza» (llega a gerencia@ciqualitygroup.com). Sin ella, el formulario usa mailto |
+| `PUBLIC_WEB3FORMS_KEY` | Clave de Web3Forms del formulario «Cotiza» (llega a gerencia@ciqualitygroup.com). Opcional: `Cotiza.astro` ya trae esa clave por defecto |
 | `PUBLIC_COTIZA_EMAIL` | Correo del respaldo mailto del formulario. Default `gerencia@ciqualitygroup.com` |
 
 ## Deploy (Vercel)
