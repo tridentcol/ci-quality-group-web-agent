@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
+import Cotiza from '../components/sections/Cotiza.astro';
 
 interface Props {
   title?: string;
@@ -14,6 +15,7 @@ const { title, description } = Astro.props;
   <Header />
   <main>
     <slot />
+    <Cotiza />
   </main>
   <Footer />
 </BaseLayout>

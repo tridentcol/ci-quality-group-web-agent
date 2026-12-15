@@ -3,14 +3,70 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Hero from '../components/sections/Hero.astro';
-import Portal from '../components/sections/Portal.astro';
+import Lineas from '../components/sections/Lineas.astro';
+import Clientes from '../components/sections/Clientes.astro';
+import Cotiza from '../components/sections/Cotiza.astro';
+import HScroll from '../components/motion/HScroll.astro';
+import CycleStory from '../components/motion/CycleStory.astro';
+
+const cifras = [
+  {
+    kicker: 'Integración',
+    count: 4,
+    title: 'Servicios integrados',
+    body: 'Manufactura, valorización, servicios ambientales y servicios industriales bajo una sola lógica de economía circular.',
+    image: '/images/lineas-hero.jpg',
+    href: '/servicios',
+    linkLabel: 'Ver los servicios',
+  },
+  {
+    kicker: 'Flota',
+    count: 30,
+    prefix: '+',
+    title: 'Vagones y equipos propios',
+    body: 'Recolectamos el material directamente en la ubicación del cliente, sin intermediarios.',
+    image: '/images/valorizacion-hero.jpg',
+    href: '/valorizacion',
+    linkLabel: 'Valorización y chatarra',
+  },
+  {
+    kicker: 'Infraestructura',
+    count: 1300,
+    suffix: ' m²',
+    title: 'De bodega propia',
+    body: 'Espacio para clasificar, almacenar y valorizar el material antes de devolverlo al ciclo productivo.',
+    image: '/images/nosotros-hero.jpg',
+    href: '/nosotros',
+    linkLabel: 'Quiénes somos',
+  },
+  {
+    kicker: 'Confianza',
+    count: 12,
+    title: 'Grandes clientes de referencia',
+    body: 'Industria, energía y contratistas EPC: Ternium, Cargill, Termocandelaria, Powerchina, Puerto Bahía y más.',
+    image: '/images/clientes-hero.jpg',
+    href: '#clientes',
+    linkLabel: 'Ver clientes',
+  },
+];
 ---
 
 <BaseLayout>
   <Header />
   <main>
     <Hero />
-    <Portal />
+    <HScroll
+      id="cifras"
+      title="La escala detrás de cada servicio"
+      lead="Capacidad propia para recolectar, clasificar, transformar y certificar."
+      items={cifras}
+    />
+    <CycleStory />
+    <Lineas />
+    <Clientes />
+
+    <Cotiza />
   </main>
   <Footer />
 </BaseLayout>
+

@@ -1,0 +1,492 @@
+---
+import Arrow from './Arrow.astro';
+import CircularArrow from '../CircularArrow.astro';
+/**
+ * Slides grandes con desplazamiento horizontal.
+ * Escritorio (>900px): la sección se ancla y el scroll vertical mueve las slides
+ * en horizontal. Móvil / menos movimiento: carrusel nativo con swipe y snap.
+ * Cada slide puede llevar una cifra que cuenta (count) o un número grande (value).
+ */
+interface Item {
+  kicker?: string;
+  /** Cifra animada: cuenta de 0 a `count`. */
+  count?: number;
+  prefix?: string;
+  suffix?: string;
+  /** Texto grande estático (si no hay cifra). */
+  value?: string;
+  /** Sin título y con imagen: slide de solo foto (galería). */
+  title?: string;
+  alt?: string;
+  body?: string;
+  image?: string;
+  href?: string;
+  linkLabel?: string;
+}
+interface Props {
+  badge?: string;
+  title: string;
+  lead?: string;
+  items: Item[];
+  tone?: 'dark' | 'pale' | 'light';
+  /** Enlace al pie de las tarjetas de solo texto (p. ej. «Cotizar este servicio»). */
+  textCta?: { label: string; href: string };
+  id?: string;
+}
+const { badge, title, lead, items, tone = 'dark', id, textCta } = Astro.props;
+const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+---
+
+<section class:list={['hs', `hs--${tone}`]} data-hscroll id={id}>
+  <div class="hs__sticky">
+    <div class="ci-container hs__head">
+      <div>
+        {badge && <span class="hs__badge" data-reveal="fade">{badge}</span>}
+        <h2 class="hs__title" data-split>{title}</h2>
+      </div>
+      {lead && <p class="hs__lead" data-reveal style="--d:200ms">{lead}</p>}
+    </div>
+
+    <div class="hs__viewport" data-hs-viewport>
+      <div class="hs__track" data-hs-track>
+        {
+          items.map((it) =>
+            !it.title && it.image ? (
+              // Solo foto (galería)
+              <figure class="hs__slide hs__slide--photo">
+                <img src={it.image} alt={it.alt ?? ''} loading="lazy" />
+              </figure>
+            ) : (
+            <article
+              class:list={[
+                'hs__slide',
+                {
+                  'hs__slide--img': it.image,
+                  // Foto sin cifra: la foto llena la tarjeta y el texto va encima.
+                  'hs__slide--cover': it.image && it.count === undefined && !it.value,
+                  'hs__slide--text': !it.image && it.count === undefined && !it.value,
+                },
+              ]}
+            >
+              {!it.image && it.count === undefined && !it.value && (
+                <CircularArrow class="hs__mark" size={180} strokeWidth={1.6} color="currentColor" />
+              )}
+              <div class="hs__body">
+                {it.count !== undefined ? (
+                  <p class="hs__big">
+                    <span
+                      data-count={it.count}
+                      data-prefix={it.prefix ?? ''}
+                      data-suffix={it.suffix ?? ''}
+                    >
+                      {it.prefix}
+                      {fmt(it.count)}
+                      {it.suffix}
+                    </span>
+                  </p>
+                ) : it.value ? (
+                  <p class="hs__big">{it.value}</p>
+                ) : null}
+                <h3 class:list={['hs__slide-title', { 'hs__slide-title--lg': it.count === undefined && !it.value }]}>{it.title}</h3>
+                {it.body && <p class="hs__slide-body">{it.body}</p>}
+                {it.href ? (
+                  <a class="hs__link" href={it.href}>
+                    {it.linkLabel ?? 'Ver más'} <Arrow class="hs__ar" />
+                  </a>
+                ) : (
+                  textCta &&
+                  !it.image && (
+                    <a class="hs__link hs__link--foot" href={textCta.href}>
+                      {textCta.label} <Arrow class="hs__ar" />
+                    </a>
+                  )
+                )}
+              </div>
+              {it.image && (
+                <div class="hs__media">
+                  <img src={it.image} alt="" loading="lazy" />
+                </div>
+              )}
+            </article>
+            ),
+          )
+        }
+      </div>
+    </div>
+
+    <div class="ci-container hs__foot">
+      <div class="hs__bar"><span></span></div>
+      <span class="hs__hint">Desliza <Arrow size={14} /></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hs {
+    --bg: var(--graphite);
+    --fg: var(--white);
+    --muted: var(--on-dark-3);
+    --card: #161616;
+    --line: #262626;
+    --num: var(--green-light);
+    position: relative;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .hs--light {
+    --bg: var(--white);
+    --fg: var(--graphite);
+    --muted: var(--text-muted);
+    --card: var(--white);
+    --line: var(--border-light);
+    --num: var(--ci-green);
+  }
+  .hs--pale {
+    --bg: var(--green-pale);
+    --fg: var(--graphite);
+    --muted: var(--text-muted);
+    --card: var(--white);
+    --line: var(--border-light);
+    --num: var(--ci-green);
+  }
+
+  .hs__sticky {
+    padding-block: 88px 64px;
+    overflow: hidden;
+  }
+  .hs.is-pinned .hs__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: 96px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hs__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 48px;
+    margin-bottom: 36px;
+  }
+  .hs__badge {
+    display: inline-block;
+    background: var(--ci-green);
+    color: var(--white);
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: var(--r-badge);
+  }
+  .hs__title {
+    margin: 18px 0 0;
+    font-size: clamp(30px, 4.4vw, 56px);
+    line-height: 1.05;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+  .hs__lead {
+    margin: 0;
+    max-width: 42ch;
+    font-size: 18.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .hs__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hs__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .hs.is-pinned .hs__viewport {
+    overflow: visible;
+  }
+
+  .hs__track {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    padding-inline: max(var(--gutter), calc((100vw - var(--max-w)) / 2 + var(--gutter)));
+    will-change: transform;
+  }
+
+  .hs__slide {
+    scroll-snap-align: center;
+    flex: 0 0 auto;
+    width: min(86vw, 640px);
+    min-height: min(56vh, 460px);
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hs__slide--img {
+    width: min(88vw, 960px);
+  }
+  /* Solo foto (galería): la foto ocupa toda la slide. */
+  .hs__slide--photo {
+    margin: 0;
+    width: min(78vw, 760px);
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    height: auto;
+  }
+  .hs.is-pinned .hs__slide--photo {
+    height: min(62vh, 560px);
+    width: auto;
+  }
+  .hs__slide--photo::before {
+    display: none;
+  }
+  .hs__slide--photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .hs__slide--photo:hover img {
+    transform: scale(1.05);
+  }
+
+  /* Foto a toda la tarjeta con el texto encima (sin hueco). */
+  .hs__slide--cover {
+    width: min(84vw, 640px);
+    min-height: min(60vh, 520px);
+    flex-direction: column;
+    justify-content: flex-end;
+    border: none;
+  }
+  .hs__slide--cover::before {
+    display: none;
+  }
+  .hs__slide--cover .hs__media {
+    position: absolute;
+    inset: 0;
+  }
+  .hs__slide--cover .hs__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13, 13, 13, 0) 30%, rgba(13, 13, 13, 0.55) 55%, rgba(13, 13, 13, 0.92) 100%);
+  }
+  .hs__slide--cover .hs__body {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    color: var(--white);
+  }
+  .hs__slide--cover .hs__slide-title {
+    color: var(--white);
+  }
+  .hs__slide--cover .hs__slide-body {
+    color: #e3ebe1;
+    font-size: 20px;
+  }
+
+  /* Solo texto: tarjeta con carácter (degradado verde, marca de agua de la flecha
+     circular de la marca) y el título arriba, sin hueco interior. */
+  .hs__slide--text {
+    width: min(82vw, 480px);
+    min-height: min(46vh, 380px);
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(58, 140, 47, 0.38), transparent 60%),
+      var(--card);
+    border-color: rgba(127, 209, 111, 0.22);
+  }
+  .hs--pale .hs__slide--text {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(53, 128, 36, 0.16), transparent 60%),
+      var(--white);
+    border-color: var(--border-light);
+  }
+  .hs__slide--text::before {
+    display: none;
+  }
+  .hs__slide--text :global(.hs__mark) {
+    position: absolute;
+    right: -34px;
+    top: -34px;
+    width: 180px;
+    height: 180px;
+    color: var(--num);
+    opacity: 0.22;
+    pointer-events: none;
+    transition: transform 1.2s var(--ease-out), opacity 0.6s ease;
+  }
+  .hs__slide--text:hover :global(.hs__mark) {
+    transform: rotate(40deg);
+    opacity: 0.35;
+  }
+  .hs__slide--text .hs__slide-title {
+    margin-top: 0;
+    padding-right: 70px;
+  }
+  .hs__slide--text .hs__slide-body {
+    font-size: 20px;
+  }
+  .hs__slide--text .hs__link--foot {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  .hs__slide::before {
+    /* trama sutil de fondo */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.35;
+    mask-image: radial-gradient(circle at 0% 100%, #000, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hs__body {
+    position: relative;
+    flex: 1 1 52%;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(26px, 3.4vw, 48px);
+  }
+  .hs__big {
+    margin: auto 0 0;
+    padding-top: 28px;
+    font-size: clamp(64px, 10vw, 148px);
+    line-height: 0.9;
+    font-weight: bold;
+    letter-spacing: -0.04em;
+    color: var(--num);
+    white-space: nowrap;
+  }
+  .hs__slide-title {
+    margin: 18px 0 0;
+    font-size: clamp(22px, 2.3vw, 30px);
+    line-height: 1.15;
+    font-weight: bold;
+    letter-spacing: -0.01em;
+    margin-top: auto;
+  }
+  .hs__slide-title--lg {
+    font-size: clamp(26px, 2.6vw, 36px);
+    overflow-wrap: break-word;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 16ch;
+  }
+  .hs__big + .hs__slide-title {
+    margin-top: 18px;
+  }
+  .hs__slide-body {
+    margin: 12px 0 0;
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 44ch;
+  }
+  .hs__link {
+    margin-top: 22px;
+    align-self: flex-start;
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--num);
+    text-decoration: none;
+  }
+  .hs__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hs__link :global(.hs__ar) {
+    transition: transform 0.25s var(--ease-out);
+  }
+  .hs__link:hover :global(.hs__ar) {
+    transform: translateX(5px);
+  }
+
+  .hs__media {
+    position: relative;
+    flex: 1 1 48%;
+    overflow: hidden;
+  }
+  .hs__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .hs__slide:hover .hs__media img {
+    transform: scale(1.06);
+  }
+
+  .hs__foot {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 28px;
+  }
+  .hs__bar {
+    flex: 1;
+    height: 3px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .hs__bar span {
+    display: block;
+    height: 100%;
+    background: var(--ci-green);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--p, 0));
+  }
+  .hs__hint {
+    font-size: 16px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hs.is-pinned .hs__hint {
+    display: none;
+  }
+  .hs:not(.is-pinned) .hs__bar {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .hs__slide:not(.hs__slide--cover),
+    .hs__slide--img:not(.hs__slide--cover) {
+      flex-direction: column-reverse;
+      width: 84vw;
+      min-height: 0;
+    }
+    .hs__media {
+      flex: 0 0 200px;
+    }
+    .hs__big {
+      padding-top: 22px;
+    }
+    .hs__hint {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 640px) {
+    .hs__sticky {
+      padding-block: 60px 44px;
+    }
+    .hs__track {
+      gap: 14px;
+    }
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+/**
+ * Camión ilustrado (SVG, vista lateral mirando a la derecha).
+ * Tipos ligados a los servicios reales de la empresa:
+ *  - volqueta:   vagón con carga de chatarra (valorización)
+ *  - ampliroll:  contenedor de residuos (servicios ambientales)
+ *  - cisterna:   aguas residuales / lodos (servicios ambientales)
+ *  - plataforma: lámina trapezoidal PPGL (manufactura)
+ * `manual`: las ruedas no giran solas; giran con la variable CSS --rot del padre.
+ */
+interface Props {
+  type?: 'volqueta' | 'ampliroll' | 'cisterna' | 'plataforma';
+  tone?: 'green' | 'white';
+  manual?: boolean;
+  class?: string;
+}
+const { type = 'volqueta', tone = 'green', manual = false, class: className } = Astro.props;
+
+const cab = tone === 'green' ? '#358024' : '#F2F5F1';
+const cabDark = tone === 'green' ? '#2E7025' : '#C9D3C6';
+// Logo de Quality (PNG) sobre la carga, sin placa: blanco sobre carga oscura o verde,
+// negro sobre carga clara. Tamaño suficiente para verse con claridad.
+const marks = {
+  volqueta: { x: 73, y: 38, w: 36, h: 29, src: '/logo-icon-white.png' },
+  ampliroll: { x: 98, y: 41, w: 38, h: 31, src: '/logo-icon-white.png' },
+  cisterna: { x: 92, y: 29, w: 34, h: 28, src: '/logo-icon.png' },
+  plataforma: { x: 64, y: 37, w: 36, h: 29, src: '/logo-icon.png' },
+} as const;
+const mark = marks[type];
+
+// Perfil trapezoidal de la lámina (plataforma).
+const sheet = (y: number) => {
+  let d = `M18 ${y}`;
+  for (let x = 18; x < 150; x += 22) d += ` l5 -5 h8 l5 5 h4`;
+  return d + ` L156 ${y} L156 ${y + 5} L18 ${y + 5} Z`;
+};
+const wheels = type === 'plataforma' || type === 'cisterna' ? [44, 74, 200] : [48, 80, 200];
+---
+
+<svg
+  class:list={['tk', `tk--${type}`, { 'tk--manual': manual }, className]}
+  viewBox="0 0 240 108"
+  aria-hidden="true"
+  focusable="false"
+>
+  <!-- sombra -->
+  <ellipse cx="122" cy="104" rx="112" ry="3.5" fill="#000" opacity="0.28"></ellipse>
+
+  <!-- chasis -->
+  <rect x="10" y="76" width="218" height="9" rx="2" fill="#1B1B1B"></rect>
+
+  {
+    type === 'volqueta' && (
+      <g>
+        <path d="M16 36 L26 22 L36 30 L48 14 L60 25 L74 10 L88 24 L102 13 L116 25 L130 15 L144 26 L158 36 Z" fill="#6E6E6E" />
+        <path d="M30 34 L40 24 L52 32 Z M76 34 L86 20 L98 34 Z M118 34 L128 22 L140 34 Z" fill="#9A9A9A" />
+        <rect x="60" y="20" width="16" height="5" transform="rotate(-18 68 22)" fill="#8A6A4A" />
+        <path d="M12 34 H162 L157 76 H18 Z" fill="#262626" />
+        <path d="M12 34 H162 V40 H12 Z" fill="#333" />
+        <rect x="40" y="40" width="3" height="36" fill="#333" />
+        <rect x="74" y="40" width="3" height="36" fill="#333" />
+        <rect x="108" y="40" width="3" height="36" fill="#333" />
+        <rect x="140" y="40" width="3" height="36" fill="#333" />
+        <rect x="16" y="56" width="143" height="5" fill="#358024" />
+      </g>
+    )
+  }
+
+  {
+    type === 'ampliroll' && (
+      <g>
+        <path d="M14 30 H160 V76 H20 Z" fill="#2E7025" />
+        <rect x="14" y="30" width="146" height="6" fill="#358024" />
+        <rect x="36" y="36" width="3" height="40" fill="#28611F" />
+        <rect x="128" y="36" width="3" height="40" fill="#28611F" />
+        <path d="M84 41 a13 13 0 1 1 -9.2 3.8" fill="none" stroke="#EAF5E8" stroke-width="4" stroke-linecap="round" />
+        <path d="M82 36 L87 42 L79 44 Z" fill="#EAF5E8" />
+        <path d="M160 40 L168 30 L172 33 L164 44 Z" fill="#1B1B1B" />
+      </g>
+    )
+  }
+
+  {
+    type === 'cisterna' && (
+      <g>
+        <rect x="14" y="28" width="148" height="46" rx="23" fill="#E9EEE7" />
+        <rect x="14" y="59" width="148" height="7" fill="#358024" />
+        <rect x="66" y="21" width="24" height="8" rx="2" fill="#AEB9AA" />
+        <rect x="110" y="21" width="14" height="8" rx="2" fill="#AEB9AA" />
+        <circle cx="24" cy="51" r="7" fill="none" stroke="#1B1B1B" stroke-width="3" />
+        <rect x="150" y="70" width="14" height="6" fill="#1B1B1B" />
+      </g>
+    )
+  }
+
+  {
+    type === 'plataforma' && (
+      <g>
+        <rect x="12" y="68" width="152" height="8" fill="#262626" />
+        <path d={sheet(62)} fill="#AEB9AA" />
+        <path d={sheet(56)} fill="#C9D3C6" />
+        <path d={sheet(50)} fill="#AEB9AA" />
+        <path d={sheet(44)} fill="#E1E8DF" />
+        <rect x="46" y="38" width="3" height="30" fill="#358024" />
+        <rect x="122" y="38" width="3" height="30" fill="#358024" />
+        <rect x="160" y="40" width="4" height="28" fill="#1B1B1B" />
+      </g>
+    )
+  }
+
+  <!-- logo de Quality sobre la carga -->
+  <image
+    href={mark.src}
+    x={mark.x}
+    y={mark.y}
+    width={mark.w}
+    height={mark.h}
+    preserveAspectRatio="xMidYMid meet"
+  ></image>
+
+  <!-- cabina -->
+  <rect x="170" y="20" width="5" height="16" rx="2" fill="#1B1B1B"></rect>
+  <path d="M166 84 V40 a8 8 0 0 1 8 -8 H204 l22 26 a6 6 0 0 1 2 4 V84 Z" fill={cab}></path>
+  <path d="M189 38 H203 l17 20 H189 Z" fill="#CFE3CB"></path>
+  <path d="M189 38 H195 l-4 20 h-2 Z" fill="#FFFFFF" opacity="0.55"></path>
+  <rect x="166" y="62" width="62" height="4" fill={cabDark}></rect>
+  <rect x="180" y="60" width="2" height="22" fill={cabDark} opacity="0.7"></rect>
+  <rect x="223" y="70" width="10" height="11" rx="2" fill="#1B1B1B"></rect>
+  <rect x="225" y="63" width="6" height="5" rx="1" fill="#FFD25A" class="tk-light"></rect>
+
+
+  <!-- ruedas -->
+  {
+    wheels.map((cx) => (
+      <g class="tk-wheel">
+        <circle cx={cx} cy="88" r="14" fill="#141414" />
+        <circle cx={cx} cy="88" r="7.5" fill="#9AA894" />
+        <rect x={cx - 1.5} y="76" width="3" height="24" fill="#141414" />
+        <rect x={cx - 12} y="86.5" width="24" height="3" fill="#141414" />
+        <circle cx={cx} cy="88" r="2.5" fill="#EAF5E8" />
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .tk {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .tk-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tk-spin 0.6s linear infinite;
+  }
+  .tk--manual .tk-wheel {
+    animation: none;
+    transform: rotate(var(--rot, 0deg));
+  }
+  @keyframes tk-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

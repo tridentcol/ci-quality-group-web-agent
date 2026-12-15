@@ -1,0 +1,340 @@
+---
+/**
+ * "El ciclo": sección anclada en la que un camión avanza por la vía con el scroll
+ * y se detiene en cada etapa (cliente → bodega → siderúrgica → certificado).
+ * El texto de cada etapa cambia según la posición. Sin JS o con menos movimiento
+ * se muestran todas las etapas en lista.
+ */
+import Truck from './Truck.astro';
+
+const steps = [
+  {
+    station: 'Cliente',
+    title: 'Recolección en sitio',
+    body: 'Recogemos la chatarra y los residuos directamente en la ubicación del cliente, con flota propia de más de 30 vagones y equipos.',
+  },
+  {
+    station: 'Bodega 1.300 m²',
+    title: 'Clasificación y valorización',
+    body: 'En nuestra bodega propia clasificamos y recuperamos el material ferroso y no ferroso para devolverlo al ciclo productivo.',
+  },
+  {
+    station: 'Siderúrgica',
+    title: 'De vuelta a la industria',
+    body: 'Enviamos el material a siderúrgicas nacionales autorizadas, donde vuelve a ser materia prima. Lo que otros descartan, vuelve a producir.',
+  },
+  {
+    station: 'Certificado',
+    title: 'Trazabilidad y certificado',
+    body: 'Entregamos certificado de disposición final y trazabilidad de principio a fin: una gestión transparente y verificable.',
+  },
+];
+---
+
+<section class="cy" data-cycle aria-labelledby="cy-title">
+  <div class="cy__sticky">
+    <div class="ci-container cy__top">
+      <div class="cy__head">
+        <h2 class="cy__title" id="cy-title" data-split>Del residuo al valor, paso a paso</h2>
+      </div>
+
+      <div class="cy__panels">
+        {
+          steps.map((s, i) => (
+            <article class="cy__panel" data-cy-panel>
+              <span class="cy__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="cy__panel-title">{s.title}</h3>
+                <p class="cy__panel-body">{s.body}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="cy__scene" aria-hidden="true">
+      <div class="cy__road" data-cy-road>
+        <div class="cy__stations">
+          {
+            steps.map((s, i) => (
+              <div class="cy__station" data-cy-station style={`--x:${i / (steps.length - 1)}`}>
+                <div class="cy__icon">
+                  {i === 0 && (
+                    <svg viewBox="0 0 48 48"><path d="M6 42V22l10 6v-6l10 6v-6l10 6V8h6v34Z" /></svg>
+                  )}
+                  {i === 1 && (
+                    <svg viewBox="0 0 48 48"><path d="M4 42V20L24 8l20 12v22H36V26H12v16Z" /><path d="M15 42l4-8 5 4 4-7 6 11Z" /></svg>
+                  )}
+                  {i === 2 && (
+                    <svg viewBox="0 0 48 48"><path d="M6 42V24h10V10h6v14h4V16h6v8h10v18Z" /><path class="cy__flame" d="M24 38c-4 0-6-3-5-6 1-2 3-3 3-6 3 2 6 5 6 8 0 2-2 4-4 4Z" /></svg>
+                  )}
+                  {i === 3 && (
+                    <svg viewBox="0 0 48 48"><path d="M10 4h20l10 10v30H10Z" /><path class="cy__check" d="M17 27l6 6 10-12" /></svg>
+                  )}
+                </div>
+                <span class="cy__label">{s.station}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="cy__asphalt">
+          <span class="cy__fill"></span>
+        </div>
+        <div class="cy__truck" data-cy-truck>
+          <Truck type="volqueta" manual />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cy {
+    --tw: 220px;
+    position: relative;
+    background:
+      radial-gradient(circle at 85% 10%, rgba(58, 140, 47, 0.22), transparent 55%),
+      var(--graphite);
+    color: var(--white);
+  }
+  .cy.is-pinned {
+    height: 300vh;
+  }
+
+  .cy__sticky {
+    padding-block: 88px 0;
+    overflow: hidden;
+  }
+  .cy.is-pinned .cy__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(24px, 7vh, 72px);
+    padding-top: 76px;
+  }
+
+  .cy__top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 64px;
+    align-items: start;
+  }
+  .cy__title {
+    margin: 0;
+    font-size: clamp(32px, 4.6vw, 60px);
+    line-height: 1.03;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+
+  /* Paneles: en lista sin anclar; superpuestos y cruzados al anclar */
+  .cy__panels {
+    display: grid;
+    gap: 28px;
+  }
+  .cy.is-pinned .cy__panels {
+    grid-template-areas: 'stack';
+    gap: 0;
+    padding-top: 40px;
+  }
+  .cy__panel {
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+  }
+  .cy.is-pinned .cy__panel {
+    grid-area: stack;
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition: opacity 0.5s ease, transform 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+  .cy.is-pinned .cy__panel.is-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .cy__num {
+    flex: 0 0 auto;
+    font-size: clamp(56px, 7vw, 96px);
+    line-height: 0.85;
+    font-weight: bold;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--green-light);
+  }
+  .cy__panel-title {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 32px);
+    line-height: 1.15;
+    font-weight: bold;
+  }
+  .cy__panel-body {
+    margin: 12px 0 0;
+    font-size: 18.5px;
+    line-height: 1.65;
+    color: var(--on-dark-3);
+    max-width: 46ch;
+  }
+
+  /* Escena */
+  .cy__scene {
+    padding: 56px var(--gutter) 0;
+  }
+  .cy.is-pinned .cy__scene {
+    padding-top: 0;
+  }
+  .cy__road {
+    position: relative;
+    max-width: var(--max-w);
+    margin-inline: auto;
+    height: 260px;
+  }
+  .cy__stations {
+    position: absolute;
+    inset: 0 0 46px;
+  }
+  .cy__station {
+    position: absolute;
+    bottom: 120px;
+    left: calc(var(--tw) / 2 + var(--x) * (100% - var(--tw)));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .cy__icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: #181818;
+    border: 1px solid #2a2a2a;
+    transition: background 0.4s ease, border-color 0.4s ease, transform 0.5s var(--ease-out);
+  }
+  .cy__icon svg {
+    width: 36px;
+    height: 36px;
+    fill: #3a3a3a;
+    transition: fill 0.4s ease;
+  }
+  .cy__icon .cy__flame { fill: #3a3a3a; }
+  .cy__icon .cy__check {
+    fill: none;
+    stroke: #181818;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cy__label {
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-dark-1);
+    white-space: nowrap;
+    transition: color 0.4s ease;
+  }
+  .cy__station.is-reached .cy__icon {
+    background: var(--ci-green);
+    border-color: var(--green-light);
+    transform: translateY(-6px);
+  }
+  .cy__station.is-reached svg { fill: var(--white); }
+  .cy__station.is-reached .cy__flame { fill: #FFB547; }
+  .cy__station.is-reached .cy__check { stroke: var(--ci-green); }
+  .cy__station.is-reached .cy__label { color: var(--white); }
+
+  .cy__asphalt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46px;
+    background: #161616;
+    border-top: 2px solid #2a2a2a;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .cy__asphalt::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    margin-top: -1.5px;
+    background: repeating-linear-gradient(90deg, #EAF5E8 0 34px, transparent 34px 70px);
+    opacity: 0.3;
+  }
+  .cy__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--green-light);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--p, 0));
+  }
+  .cy__truck {
+    position: absolute;
+    left: 0;
+    bottom: 8px;
+    width: var(--tw);
+    will-change: transform;
+  }
+  .cy:not(.is-pinned) .cy__truck {
+    left: 50%;
+    margin-left: calc(var(--tw) / -2);
+  }
+
+  @media (max-width: 900px) {
+    .cy__top {
+      grid-template-columns: 1fr;
+    }
+    .cy.is-pinned .cy__panels {
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .cy {
+      --tw: 130px;
+    }
+    .cy.is-pinned {
+      height: 280vh;
+    }
+    .cy.is-pinned .cy__sticky {
+      padding-top: 64px;
+    }
+    .cy__road {
+      height: 190px;
+    }
+    .cy__station {
+      bottom: 86px;
+    }
+    .cy__icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+    }
+    .cy__icon svg {
+      width: 26px;
+      height: 26px;
+    }
+    .cy__label {
+      display: none;
+    }
+    .cy__panel-body {
+      font-size: 19px;
+    }
+  }
+</style>

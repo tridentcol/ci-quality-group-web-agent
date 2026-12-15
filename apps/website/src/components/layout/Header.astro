@@ -1,29 +1,24 @@
 ---
 // Cada sección es su propia subpágina (enlaces limpios, sin fragmentos #).
 const nav = [
-  { label: 'Líneas', href: '/lineas' },
-  { label: 'Clientes', href: '/clientes' },
+  { label: 'Servicios', href: '/servicios' },
+  { label: 'Clientes', href: '/#clientes' },
   { label: 'Quiénes somos', href: '/nosotros' },
-  { label: 'Contacto', href: '/contacto' },
 ];
 ---
 
 <header class="ci-header">
   <div class="ci-container ci-header__inner">
-    <button
-      type="button"
-      class="ci-burger"
-      aria-label="Abrir menú"
-      aria-expanded="false"
-      aria-controls="ci-nav"
-    >
-      <span class="ci-burger__box" aria-hidden="true">
-        <span class="ci-burger__bar"></span>
-        <span class="ci-burger__bar"></span>
-        <span class="ci-burger__bar"></span>
+    <!-- Logo a la izquierda -->
+    <a href="/" class="ci-logo" aria-label="CI Quality Group — inicio">
+      <img class="ci-logo__mark" src="/logo-icon.png" alt="" width="57" height="46" />
+      <span class="ci-logo__text">
+        <span class="ci-logo__name">CI <span class="ci-logo__accent">QUALITY</span> GROUP</span>
+        <span class="ci-logo__sub">S.A.S.</span>
       </span>
-    </button>
+    </a>
 
+    <!-- Menú y llamado principal a la derecha -->
     <nav id="ci-nav" class="ci-nav" aria-label="Navegación principal">
       {
         nav.map((item) => (
@@ -34,13 +29,24 @@ const nav = [
       }
     </nav>
 
-    <a href="/" class="ci-logo" aria-label="CI Quality Group — inicio">
-      <span class="ci-logo__text">
-        <span class="ci-logo__name">CI <span class="ci-logo__accent">QUALITY</span> GROUP</span>
-        <span class="ci-logo__sub">S.A.S. · CARTAGENA</span>
-      </span>
-      <img class="ci-logo__mark" src="/logo-icon.png" alt="CI Quality Group" width="57" height="46" />
-    </a>
+    <div class="ci-header__end">
+      <!-- Llamado principal de toda la web: lleva al bloque «Cotiza» de la página. -->
+      <a class="ci-cotiza-btn" href="#cotiza">Cotiza</a>
+
+      <button
+        type="button"
+        class="ci-burger"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="ci-nav"
+      >
+        <span class="ci-burger__box" aria-hidden="true">
+          <span class="ci-burger__bar"></span>
+          <span class="ci-burger__bar"></span>
+          <span class="ci-burger__bar"></span>
+        </span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -70,7 +76,7 @@ const nav = [
     justify-content: center;
     width: 42px;
     height: 42px;
-    margin-left: -8px;
+    margin-right: -8px;
     border: none;
     background: transparent;
     cursor: pointer;
@@ -116,8 +122,9 @@ const nav = [
     transform: rotate(-45deg);
   }
 
-  /* Nav (izquierda en desktop) */
+  /* Nav (derecha en desktop, junto al botón Cotiza) */
   .ci-nav {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 34px;
@@ -125,7 +132,7 @@ const nav = [
 
   .ci-nav__link {
     position: relative;
-    font-size: 14px;
+    font-size: 18px;
     font-weight: bold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -151,7 +158,40 @@ const nav = [
     width: 100%;
   }
 
-  /* Logo (derecha) */
+  /* Botón Cotiza (+ hamburguesa en móvil), a la derecha */
+  .ci-header__end {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-left: 10px;
+  }
+  .ci-cotiza-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 24px;
+    border-radius: var(--r-btn);
+    background: var(--ci-green);
+    color: var(--white);
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: var(--sh-cta);
+    transition: background 0.2s ease;
+  }
+  .ci-cotiza-btn:hover {
+    background: var(--green-deep);
+  }
+  .ci-cotiza-btn:active {
+    transform: scale(0.97);
+  }
+  .ci-cotiza-btn:focus-visible {
+    outline: 3px solid var(--graphite);
+    outline-offset: 3px;
+  }
+
+  /* Logo (izquierda) */
   .ci-logo {
     display: flex;
     align-items: center;
@@ -164,7 +204,7 @@ const nav = [
   .ci-logo__text {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: flex-start;
     line-height: 1;
   }
 
@@ -201,6 +241,15 @@ const nav = [
       height: 64px;
       gap: 12px;
     }
+    .ci-header__end {
+      gap: 12px;
+      margin-left: 0;
+    }
+    .ci-cotiza-btn {
+      padding: 10px 12px;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
     .ci-burger {
       display: flex;
     }
@@ -231,7 +280,7 @@ const nav = [
     }
     .ci-nav__link {
       padding: 14px 32px;
-      font-size: 14px;
+      font-size: 18px;
       border-bottom: 1px solid #f0f5ef;
     }
     .ci-nav__link:last-child {
@@ -251,7 +300,7 @@ const nav = [
       gap: 9px;
     }
     .ci-logo__name {
-      font-size: 16px;
+      font-size: 15px;
     }
     .ci-logo__sub {
       font-size: 8.5px;
@@ -259,6 +308,12 @@ const nav = [
     }
     .ci-logo__mark {
       height: 33px;
+    }
+  }
+  /* Solo en pantallas muy estrechas el logo queda como ícono, para que quepa Cotiza. */
+  @media (max-width: 369px) {
+    .ci-logo__text {
+      display: none;
     }
   }
 </style>

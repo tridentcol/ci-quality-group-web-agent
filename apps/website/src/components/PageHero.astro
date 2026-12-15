@@ -20,6 +20,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
     media?.video ? (
       <video
         class="ci-phero__media"
+        data-parallax="0.25"
         autoplay
         muted
         loop
@@ -30,7 +31,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
         <source src={media.video} type="video/mp4" />
       </video>
     ) : media?.image ? (
-      <img class="ci-phero__media" src={media.image} alt="" />
+      <img class="ci-phero__media" src={media.image} alt="" data-parallax="0.25" />
     ) : (
       <div class="ci-phero__placeholder" aria-hidden="true">
         <span class="ci-phero__placeholder-label">{media?.label ?? 'imagen de la sección'}</span>
@@ -41,10 +42,10 @@ const hasRealMedia = Boolean(media?.image || media?.video);
   <div class={`ci-phero__overlay${hasRealMedia ? '' : ' ci-phero__overlay--ph'}`}></div>
   <span class="ci-phero__bar" aria-hidden="true"></span>
 
-  <div class="ci-container ci-phero__content">
+  <div class="ci-container ci-phero__content" data-scroll-out>
     {
       breadcrumb.length > 0 && (
-        <nav class="ci-phero__crumbs" aria-label="Migas de pan">
+        <nav class="ci-phero__crumbs" aria-label="Migas de pan" data-reveal="fade">
           {breadcrumb.map((c, i) => (
             <>
               {i > 0 && <span class="ci-phero__crumb-sep" aria-hidden="true">/</span>}
@@ -54,12 +55,12 @@ const hasRealMedia = Boolean(media?.image || media?.video);
         </nav>
       )
     }
-    {eyebrow && <span class="ci-phero__eyebrow">{eyebrow}</span>}
-    <h1 class="ci-phero__title">{title}</h1>
-    {tagline && <p class="ci-phero__tagline">{tagline}</p>}
+    {eyebrow && <span class="ci-phero__eyebrow" data-reveal="left" style="--d:100ms">{eyebrow}</span>}
+    <h1 class="ci-phero__title" data-split style="--d:150ms">{title}</h1>
+    {tagline && <p class="ci-phero__tagline" data-reveal style="--d:500ms">{tagline}</p>}
     {
       cta && (
-        <a class="ci-phero__cta" href={cta.href}>
+        <a class="ci-phero__cta" href={cta.href} data-reveal style="--d:700ms">
           {cta.label}
         </a>
       )
@@ -84,6 +85,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
     height: 100%;
     object-fit: cover;
     z-index: 0;
+    animation: ci-kenburns 12s var(--ease-out) both;
   }
 
   /* Placeholder de media (mientras no haya foto/video real) */
@@ -100,7 +102,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
   }
   .ci-phero__placeholder-label {
     font-family: monospace;
-    font-size: 13px;
+    font-size: 17px;
     color: #9aa894;
     background: rgba(0, 0, 0, 0.45);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -137,6 +139,12 @@ const hasRealMedia = Boolean(media?.image || media?.video);
     width: 6px;
     z-index: 2;
     background: var(--ci-green);
+    transform-origin: 50% 0;
+    animation: ci-phero-bar 1.2s var(--ease-io) both;
+  }
+  @keyframes ci-phero-bar {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
   }
 
   .ci-phero__content {
@@ -151,7 +159,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 16px;
     letter-spacing: 0.04em;
     margin-bottom: 18px;
   }
@@ -171,7 +179,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
 
   .ci-phero__eyebrow {
     display: inline-block;
-    font-size: 12.5px;
+    font-size: 16px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--green-light);
@@ -190,7 +198,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
 
   .ci-phero__tagline {
     margin: 18px 0 0;
-    font-size: clamp(16px, 1.6vw, 20px);
+    font-size: clamp(20px, 1.8vw, 23px);
     line-height: 1.55;
     color: var(--on-dark-3);
     max-width: 58ch;
@@ -201,7 +209,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
     align-items: center;
     margin-top: 30px;
     padding: 15px 28px;
-    font-size: 15px;
+    font-size: 19px;
     font-weight: bold;
     text-decoration: none;
     border-radius: var(--r-btn);
@@ -223,7 +231,7 @@ const hasRealMedia = Boolean(media?.image || media?.video);
       padding-bottom: 40px;
     }
     .ci-phero__tagline {
-      font-size: 15px;
+      font-size: 19px;
     }
   }
 </style>

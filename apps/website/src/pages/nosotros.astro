@@ -1,29 +1,35 @@
 ---
 import Page from '../layouts/Page.astro';
 import PageHero from '../components/PageHero.astro';
+import HScroll from '../components/motion/HScroll.astro';
 
 const stats = [
-  { value: '4', label: 'Líneas integradas' },
-  { value: '+30', label: 'Vagones y equipos propios' },
-  { value: '1.300 m²', label: 'Bodega propia' },
+  { count: 4, label: 'Servicios integrados' },
+  { count: 30, prefix: '+', label: 'Vagones y equipos propios' },
+  { count: 1300, suffix: ' m²', label: 'Bodega propia' },
 ];
+const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 const valores = [
   {
     title: 'Economía circular real',
+    image: '/images/valorizacion-hero.jpg',
     body: 'Convertimos lo que otros descartan en materia prima, producto y valor medible. Sin discursos vacíos.',
   },
   {
     title: 'Trazabilidad total',
+    image: '/images/servicios-industriales-3.jpg',
     body: 'Seguimiento del material y de los residuos de principio a fin, con documentación verificable.',
   },
   {
     title: 'Estándares técnicos',
+    image: '/images/manufactura-2.jpg',
     body: 'Operamos con exigencia para grandes clientes de industria, energía y contratistas EPC.',
   },
   {
     title: 'Compromiso ambiental',
-    body: 'Responsabilidad ambiental demostrable —sin greenwashing— en cada línea de negocio.',
+    image: '/images/ambiental-4.jpg',
+    body: 'Responsabilidad ambiental demostrable —sin greenwashing— en cada uno de nuestros servicios.',
   },
 ];
 ---
@@ -41,30 +47,39 @@ const valores = [
       { label: 'Quiénes somos', href: '/nosotros' },
     ]}
     media={{ label: 'foto de planta / equipo', image: '/images/nosotros-hero.jpg' }}
-    cta={{ label: 'Contáctanos', href: '/contacto' }}
+    cta={{ label: 'Cotiza', href: '#cotiza' }}
   />
 
   <!-- Historia / propósito -->
   <section class="ci-sec">
     <div class="ci-container ci-about2">
       <div class="ci-about2__text">
-        <p class="ci-about2__p">
+        <p class="ci-about2__p" data-scroll-text>
           CI Quality Group S.A.S. integra manufactura, valorización de residuos, gestión
           ambiental y servicios industriales complementarios bajo una lógica de economía
           circular. Convertimos lo que otros descartan en materia prima, producto y valor medible.
         </p>
-        <p class="ci-about2__p">
+        <p class="ci-about2__p" data-scroll-text>
           Contamos con personal capacitado en gestión de residuos sólidos y MUTA, bodega propia
           de 1.300 m² y una flota de más de 30 vagones y equipos. Operamos con estándares
           técnicos exigentes y trazabilidad para clientes como Ternium, Cargill, Termocandelaria,
           Powerchina y Puerto Bahía, con un compromiso ambiental verificable —sin greenwashing.
         </p>
       </div>
-      <div class="ci-about2__stats">
+      <div class="ci-about2__stats" data-stagger>
         {
           stats.map((s) => (
             <div class="ci-about2__stat">
-              <div class="ci-about2__stat-value">{s.value}</div>
+              <div
+                class="ci-about2__stat-value"
+                data-count={s.count}
+                data-prefix={s.prefix ?? ''}
+                data-suffix={s.suffix ?? ''}
+              >
+                {s.prefix}
+                {fmt(s.count)}
+                {s.suffix}
+              </div>
               <div class="ci-about2__stat-label">{s.label}</div>
             </div>
           ))
@@ -73,41 +88,19 @@ const valores = [
     </div>
   </section>
 
-  <!-- Valores -->
-  <section class="ci-sec ci-sec--pale">
-    <div class="ci-container">
-      <span class="ci-badge">Cómo trabajamos</span>
-      <h2 class="ci-about2__h2">Nuestro compromiso</h2>
-      <div class="ci-about2__grid">
-        {
-          valores.map((v) => (
-            <article class="ci-val">
-              <h3 class="ci-val__title">{v.title}</h3>
-              <p class="ci-val__body">{v.body}</p>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  <!-- Valores: slides horizontales -->
+  <HScroll
+    badge="Cómo trabajamos"
+    title="Nuestro compromiso"
+    lead="Cuatro principios que guían cada uno de nuestros servicios."
+    items={valores.map((v) => ({ title: v.title, body: v.body, image: v.image }))}
+  />
 
-  <!-- CTA -->
-  <section class="ci-cta-band">
-    <div class="ci-container ci-cta-inner">
-      <h2 class="ci-cta-title">¿Trabajamos juntos?</h2>
-      <a class="ci-cta-btn" href="/contacto">Contáctanos</a>
-    </div>
-  </section>
 </Page>
 
 <style>
   .ci-sec {
     padding-block: 84px;
-  }
-  .ci-sec--pale {
-    background: var(--green-pale);
-    border-top: 1px solid var(--border-light);
-    border-bottom: 1px solid var(--border-light);
   }
 
   .ci-about2 {
@@ -118,7 +111,7 @@ const valores = [
   }
   .ci-about2__p {
     margin: 0;
-    font-size: 16.5px;
+    font-size: 18.5px;
     line-height: 1.75;
     color: var(--text-muted);
   }
@@ -133,13 +126,13 @@ const valores = [
     padding-left: 24px;
   }
   .ci-about2__stat-value {
-    font-size: 34px;
+    font-size: clamp(40px, 4.6vw, 64px);
     font-weight: bold;
     color: var(--ci-green);
     line-height: 1;
   }
   .ci-about2__stat-label {
-    font-size: 13.5px;
+    font-size: 17.5px;
     color: var(--text-muted);
     margin-top: 5px;
   }
@@ -148,7 +141,7 @@ const valores = [
     display: inline-block;
     background: var(--ci-green);
     color: var(--white);
-    font-size: 12.5px;
+    font-size: 16px;
     font-weight: bold;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -177,49 +170,15 @@ const valores = [
   }
   .ci-val__title {
     margin: 0;
-    font-size: 17.5px;
+    font-size: 19.5px;
     font-weight: bold;
     color: var(--graphite);
   }
   .ci-val__body {
     margin: 10px 0 0;
-    font-size: 15px;
+    font-size: 19px;
     line-height: 1.6;
     color: var(--text-muted);
-  }
-
-  .ci-cta-band {
-    background: var(--ci-green);
-    padding-block: 64px;
-  }
-  .ci-cta-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-  }
-  .ci-cta-title {
-    margin: 0;
-    font-size: clamp(24px, 3.4vw, 38px);
-    font-weight: bold;
-    color: var(--white);
-    letter-spacing: -0.01em;
-  }
-  .ci-cta-btn {
-    display: inline-flex;
-    padding: 16px 34px;
-    font-size: 15px;
-    font-weight: bold;
-    text-decoration: none;
-    border-radius: var(--r-btn);
-    background: var(--white);
-    color: var(--green-deep);
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-  .ci-cta-btn:hover {
-    background: var(--graphite);
-    color: var(--white);
   }
 
   @media (max-width: 900px) {
@@ -242,10 +201,7 @@ const valores = [
       padding-block: 52px;
     }
     .ci-about2__p {
-      font-size: 15.5px;
-    }
-    .ci-cta-band {
-      padding-block: 48px;
+      font-size: 19.5px;
     }
   }
 </style>

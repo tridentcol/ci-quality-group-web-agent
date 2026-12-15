@@ -34,3 +34,6 @@ coverage/
 
 # Material fuente (brochure/fotos) usado como referencia — no versionar
 /brochure/
+
+# revisiones visuales locales (impeccable / capturas)
+.impeccable/
