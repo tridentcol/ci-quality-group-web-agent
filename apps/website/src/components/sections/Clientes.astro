@@ -55,62 +55,90 @@ const aliados = [
 ];
 ---
 
-<section class="ci-clients" aria-label="Clientes y referencias">
-  <div class="ci-container">
-    <h2 class="ci-clients__title">Clientes y proveedores que confían en nosotros</h2>
-    <div class="ci-clients__row">
-      {
-        clients.map((c) => (
-          <div class="ci-clients__plate">
-            <Image src={c.img} alt={c.name} height={LOGO_HEIGHT} loading="lazy" />
-          </div>
-        ))
-      }
+<section class="ci-clients" id="clientes" aria-label="Clientes y aliados">
+  <div class="ci-container ci-clients__head">
+    <h2 class="ci-clients__h2" data-split>Clientes y aliados que confían en nosotros</h2>
+    <div class="ci-clients__nums" data-stagger>
+      <div class="ci-clients__num">
+        <span data-count={clients.length}>{clients.length}</span>
+        <small>Clientes de referencia</small>
+      </div>
+      <div class="ci-clients__num">
+        <span data-count={aliados.length}>{aliados.length}</span>
+        <small>Aliados estratégicos</small>
+      </div>
     </div>
+  </div>
 
-    <h2 class="ci-clients__title ci-clients__title--aliados">Nuestros aliados</h2>
-    <div class="ci-clients__row">
-      {
-        aliados.map((a) => (
-          <div class="ci-clients__plate ci-clients__plate--aliado">
-            <Image src={a.img} alt={a.name} height={LOGO_HEIGHT} loading="lazy" />
+  <div class="ci-container">
+    <p class="ci-clients__label" data-reveal="fade">Clientes</p>
+  </div>
+  {/* Cintas en movimiento continuo, a todo el ancho (como en la portada). */}
+  <div class="ci-marquee" data-pause-offscreen>
+    <div class="ci-marquee__track">
+      {[0, 1].map((copy) =>
+        clients.map((c) => (
+          <div class="ci-clients__plate" aria-hidden={copy === 1 ? 'true' : undefined}>
+            <Image src={c.img} alt={copy === 1 ? '' : c.name} height={LOGO_HEIGHT} loading="lazy" />
           </div>
-        ))
-      }
+        )),
+      )}
+    </div>
+  </div>
+  <div class="ci-container">
+    <p class="ci-clients__label ci-clients__label--aliados" data-reveal="fade">Aliados</p>
+  </div>
+  <div class="ci-marquee ci-marquee--rev" data-pause-offscreen>
+    <div class="ci-marquee__track">
+      {[0, 1, 2].map((copy) =>
+        aliados.map((a) => (
+          <div class="ci-clients__plate ci-clients__plate--aliado" aria-hidden={copy > 0 ? 'true' : undefined}>
+            <Image src={a.img} alt={copy > 0 ? '' : a.name} height={LOGO_HEIGHT} loading="lazy" />
+          </div>
+        )),
+      )}
     </div>
   </div>
 </section>
 
 <style>
   .ci-clients {
-    background: var(--green-pale);
-    padding-block: 62px;
-    border-top: 1px solid var(--border-light);
-    border-bottom: 1px solid var(--border-light);
+    scroll-margin-top: 76px;
+    background: var(--graphite);
+    color: var(--white);
+    padding-block: 96px 88px;
   }
 
-  .ci-clients__title {
-    text-align: center;
-    font-size: 12.5px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin: 0 0 34px;
-  }
-  .ci-clients__title--aliados {
-    margin-top: 44px;
-  }
-  .ci-clients__plate--aliado {
-    opacity: 0.85;
-  }
-
-  .ci-clients__row {
+  .ci-clients__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
-    justify-content: center;
-    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px 64px;
+    margin-bottom: 56px;
   }
+  .ci-clients__h2 {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.05;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .ci-clients__label {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--on-dark-2);
+  }
+  .ci-clients__label--aliados {
+    margin-top: 36px;
+  }
+
 
   .ci-clients__plate {
     display: flex;
@@ -118,9 +146,9 @@ const aliados = [
     justify-content: center;
     padding: 18px 26px;
     background: var(--white);
-    border: 1px solid var(--border-light);
-    border-radius: 9px;
-    min-height: 76px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    min-height: 80px;
     width: 168px;
   }
 
@@ -132,19 +160,84 @@ const aliados = [
     object-fit: contain;
   }
 
+  /* Cifras: compactas, a la derecha del título */
+  .ci-clients__nums {
+    display: flex;
+    gap: clamp(28px, 5vw, 64px);
+  }
+  .ci-clients__num {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ci-clients__num span {
+    font-size: clamp(64px, 7vw, 104px);
+    line-height: 0.9;
+    font-weight: bold;
+    letter-spacing: -0.03em;
+    color: var(--green-light);
+  }
+  .ci-clients__num small {
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-dark-3);
+  }
+
+  .ci-clients__plate {
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .ci-clients__plate:hover {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(127, 209, 111, 0.25);
+  }
+
+  /* Cinta continua (portada) */
+  .ci-marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    padding-block: 8px;
+  }
+  .ci-marquee + .ci-marquee {
+    margin-top: 10px;
+  }
+  .ci-marquee__track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    animation: ci-marquee 46s linear infinite;
+  }
+  .ci-marquee--rev .ci-marquee__track {
+    animation-direction: reverse;
+    animation-duration: 34s;
+  }
+  .ci-marquee__track > * {
+    flex: 0 0 auto;
+  }
+  .ci-marquee:hover .ci-marquee__track {
+    animation-play-state: paused;
+  }
+  @keyframes ci-marquee {
+    to {
+      transform: translate3d(calc(-50% - 8px), 0, 0);
+    }
+  }
+  .ci-marquee--rev .ci-marquee__track {
+    animation-name: ci-marquee-3;
+  }
+  @keyframes ci-marquee-3 {
+    to {
+      transform: translate3d(calc(-33.333% - 5.33px), 0, 0);
+    }
+  }
+
   @media (max-width: 640px) {
     .ci-clients {
-      padding-block: 42px;
+      padding-block: 64px;
     }
-    .ci-clients__title {
-      margin-bottom: 20px;
-      font-size: 11px;
-    }
-    .ci-clients__title--aliados {
-      margin-top: 28px;
-    }
-    .ci-clients__row {
-      gap: 10px;
+    .ci-clients__head {
+      margin-bottom: 40px;
     }
     .ci-clients__plate {
       padding: 12px 16px;

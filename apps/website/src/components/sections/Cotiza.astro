@@ -1,0 +1,509 @@
+---
+/**
+ * Bloque «Cotiza» (id="cotiza"): el llamado principal de toda la web. Todos los
+ * botones «Cotiza» llevan aquí. Dos caminos:
+ *  1. Formulario por correo (destacado) → gerencia@ciqualitygroup.com.
+ *     Se envía con Web3Forms (https://web3forms.com): la clave de acceso
+ *     PUBLIC_WEB3FORMS_KEY define a qué correo llega (se crea con
+ *     gerencia@ciqualitygroup.com). Esa clave es pública por diseño: solo permite
+ *     enviar a ese correo. Sin clave, abre el correo de la persona con el mensaje
+ *     ya escrito (mailto), para que el formulario funcione igual.
+ *  2. WhatsApp → 302 312 0099 (usuario @ciqualitygroupc).
+ */
+import Arrow from '../motion/Arrow.astro';
+
+const to = import.meta.env.PUBLIC_COTIZA_EMAIL ?? 'gerencia@ciqualitygroup.com';
+const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const waText = encodeURIComponent('Hola, quiero cotizar un servicio con CI Quality Group.');
+const waHref = `https://wa.me/573023120099?text=${waText}`;
+const address = 'Kra 67 #9-315, vía principal Arroz Barato, Cartagena de Indias, Bolívar';
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+---
+
+<section class="cz" id="cotiza" aria-labelledby="cz-title">
+  <span class="cz__ring" data-scroll-rotate="140" aria-hidden="true"></span>
+  <div class="ci-container">
+    <div class="cz__head">
+      <h2 class="cz__title" id="cz-title" data-split>¿Listo para dar valor a su residuo industrial?</h2>
+      <p class="cz__lead" data-reveal style="--d:250ms">
+        Cuéntenos qué necesita y le respondemos con una propuesta.
+      </p>
+    </div>
+
+    <div class="cz__grid">
+      <!-- 1. Formulario (opción destacada) -->
+      <form
+        class="cz__form"
+        data-cotiza-form
+        data-to={to}
+        data-key={web3formsKey}
+        novalidate
+        data-reveal
+        style="--d:150ms"
+      >
+        <h3 class="cz__form-title">Escríbanos por correo</h3>
+        <p class="cz__form-sub">Le respondemos desde gerencia.</p>
+
+        <div class="cz__field">
+          <label for="cz-nombre">Nombre</label>
+          <input id="cz-nombre" name="nombre" type="text" autocomplete="name" required />
+          <p class="cz__error" id="cz-nombre-err" hidden>Escriba su nombre.</p>
+        </div>
+
+        <div class="cz__row">
+          <div class="cz__field">
+            <label for="cz-correo">Correo</label>
+            <input id="cz-correo" name="correo" type="email" autocomplete="email" inputmode="email" required />
+            <p class="cz__error" id="cz-correo-err" hidden>Escriba un correo válido, por ejemplo nombre@empresa.com.</p>
+          </div>
+          <div class="cz__field">
+            <label for="cz-telefono">Teléfono</label>
+            <input id="cz-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required />
+            <p class="cz__error" id="cz-telefono-err" hidden>Escriba un teléfono de al menos 7 números.</p>
+          </div>
+        </div>
+
+        <div class="cz__field">
+          <label for="cz-solicitud">¿Qué necesita?</label>
+          <textarea id="cz-solicitud" name="solicitud" rows="4" required></textarea>
+          <p class="cz__error" id="cz-solicitud-err" hidden>Cuéntenos brevemente qué necesita.</p>
+        </div>
+
+        <label class="cz__consent">
+          <input type="checkbox" name="acepto" required />
+          <span>Autorizo el uso de mis datos para responder esta solicitud.</span>
+        </label>
+        <p class="cz__error" id="cz-acepto-err" hidden>Necesitamos su autorización para responderle.</p>
+
+        <!-- Trampa anti-spam: invisible para personas; si un bot la marca, Web3Forms descarta el envío. -->
+        <input type="checkbox" name="botcheck" class="cz__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <button class="cz__submit" type="submit">
+          <span data-cotiza-label>Enviar solicitud</span>
+          <Arrow />
+        </button>
+
+        <p class="cz__status" role="status" aria-live="polite" data-cotiza-status></p>
+      </form>
+
+      <!-- 2. WhatsApp -->
+      <aside class="cz__wa" data-reveal="right" style="--d:300ms">
+        <svg class="cz__wa-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-2c1.9 1 4.1 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3Zm0 23.3c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1.2 1.2-3.8-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.4 10 10.2 5.3 16 5.3S26.6 10 26.6 15.8 21.8 26.3 16 26.3Zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5v-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5l-.5-.3Z"
+          ></path>
+        </svg>
+        <h3 class="cz__wa-title">¿Prefiere hablar directamente?</h3>
+        <p class="cz__wa-text">Escríbanos por WhatsApp o visítenos.</p>
+        <a class="cz__wa-btn" href={waHref} target="_blank" rel="noopener noreferrer">
+          Escribir por WhatsApp
+          <Arrow />
+        </a>
+        <dl class="cz__channels">
+          <div>
+            <dt>WhatsApp</dt>
+            <dd>
+              <a href="https://wa.me/573023120099" target="_blank" rel="noopener noreferrer">302 312 0099</a>
+              {' · '}
+              <a href="https://wa.me/573007347277" target="_blank" rel="noopener noreferrer">300 734 7277</a>
+              <br />@ciqualitygroupc
+            </dd>
+          </div>
+          <div>
+            <dt>Dirección</dt>
+            <dd><a href={mapsHref} target="_blank" rel="noopener noreferrer">{address}</a></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cz {
+    position: relative;
+    overflow: hidden;
+    background: var(--ci-green);
+    padding-block: 96px;
+    scroll-margin-top: 76px;
+  }
+  .cz__ring {
+    position: absolute;
+    right: -180px;
+    top: -180px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    border: 76px solid rgba(255, 255, 255, 0.07);
+    border-left-color: rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+  }
+
+  .cz__head {
+    position: relative;
+    max-width: 760px;
+  }
+  .cz__title {
+    margin: 0;
+    font-size: clamp(32px, 4.4vw, 54px);
+    line-height: 1.05;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+  .cz__lead {
+    margin: 16px 0 0;
+    font-size: clamp(19px, 1.7vw, 22px);
+    line-height: 1.5;
+    color: var(--pale-text);
+  }
+
+  .cz__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 24px;
+    margin-top: 44px;
+    align-items: start;
+  }
+
+  /* Formulario (destacado) */
+  .cz__form {
+    background: var(--white);
+    border-radius: 20px;
+    padding: clamp(24px, 3.4vw, 44px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+  }
+  .cz__form-title {
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.15;
+    color: var(--graphite);
+  }
+  .cz__form-sub {
+    margin: 6px 0 22px;
+    font-size: 19px;
+    color: var(--text-muted);
+  }
+  .cz__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .cz__field {
+    margin-bottom: 18px;
+  }
+  .cz__field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--graphite);
+  }
+  .cz__field input,
+  .cz__field textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 20px;
+    color: var(--graphite);
+    background: #fbfdfb;
+    border: 2px solid var(--border-light);
+    border-radius: 10px;
+    padding: 14px 16px;
+    min-height: 54px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cz__field textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  .cz__field input:focus,
+  .cz__field textarea:focus {
+    outline: none;
+    border-color: var(--ci-green);
+    box-shadow: 0 0 0 4px rgba(53, 128, 36, 0.18);
+  }
+  .cz__field [aria-invalid='true'] {
+    border-color: #b42318;
+  }
+  .cz__error {
+    margin: 8px 0 0;
+    font-size: 18px;
+    color: #b42318;
+  }
+  .cz__consent {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .cz__consent input {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--ci-green);
+  }
+  .cz__consent + .cz__error {
+    margin-left: 36px;
+  }
+  .cz__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 24px;
+    min-height: 58px;
+    padding: 16px 28px;
+    border: none;
+    border-radius: var(--r-btn);
+    background: var(--ci-green);
+    color: var(--white);
+    font: inherit;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: var(--sh-cta);
+    transition: background 0.2s ease;
+  }
+  .cz__submit:hover {
+    background: var(--green-deep);
+  }
+  .cz__submit:active {
+    transform: scale(0.98);
+  }
+  .cz__submit:focus-visible {
+    outline: 3px solid var(--graphite);
+    outline-offset: 3px;
+  }
+  .cz__submit[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .cz__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .cz__status {
+    margin: 14px 0 0;
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--green-deep);
+  }
+  .cz__status:empty {
+    display: none;
+  }
+  .cz__status.is-error {
+    color: #b42318;
+  }
+
+  /* WhatsApp */
+  .cz__wa {
+    background: rgba(13, 13, 13, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    padding: clamp(24px, 3vw, 36px);
+    color: var(--white);
+  }
+  .cz__wa-icon {
+    width: 44px;
+    height: 44px;
+    color: var(--white);
+  }
+  .cz__wa-title {
+    margin: 16px 0 0;
+    font-size: clamp(22px, 2vw, 26px);
+  }
+  .cz__wa-text {
+    margin: 8px 0 0;
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--pale-text);
+  }
+  .cz__wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    min-height: 54px;
+    padding: 14px 24px;
+    border-radius: var(--r-btn);
+    background: var(--white);
+    color: var(--green-deep);
+    font-size: 19px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .cz__wa-btn:hover {
+    background: var(--graphite);
+    color: var(--white);
+  }
+  .cz__wa-btn:active {
+    transform: scale(0.98);
+  }
+  .cz__channels {
+    margin: 26px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    display: grid;
+    gap: 16px;
+  }
+  .cz__channels dt {
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pale-text);
+  }
+  .cz__channels dd {
+    margin: 4px 0 0;
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--white);
+  }
+  .cz__channels a {
+    color: var(--white);
+    text-underline-offset: 3px;
+  }
+  .cz__channels a:hover {
+    color: var(--pale-text);
+  }
+
+  @media (max-width: 900px) {
+    .cz__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .cz {
+      padding-block: 64px;
+      scroll-margin-top: 64px;
+    }
+    .cz__row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .cz__wa-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-cotiza-form]');
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-cotiza-status]')!;
+    const label = form.querySelector<HTMLElement>('[data-cotiza-label]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    const checks: Record<string, (v: string, el: HTMLInputElement) => boolean> = {
+      nombre: (v) => v.trim().length >= 2,
+      correo: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+      telefono: (v) => v.replace(/\D/g, '').length >= 7,
+      solicitud: (v) => v.trim().length >= 5,
+      acepto: (_v, el) => el.checked,
+    };
+
+    const validate = (name: string) => {
+      const el = form.elements.namedItem(name) as HTMLInputElement;
+      const ok = checks[name](el.value, el);
+      const err = form.querySelector<HTMLElement>(`#cz-${name}-err`);
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (err) {
+        err.hidden = ok;
+        if (!ok) el.setAttribute('aria-describedby', err.id);
+        else el.removeAttribute('aria-describedby');
+      }
+      return ok;
+    };
+
+    // Valida cada campo al salir de él, y corrige el aviso mientras se escribe.
+    Object.keys(checks).forEach((name) => {
+      const el = form.elements.namedItem(name) as HTMLInputElement;
+      el.addEventListener('blur', () => el.value && validate(name));
+      el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && validate(name));
+      el.addEventListener('change', () => name === 'acepto' && validate(name));
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      status.classList.remove('is-error');
+      const invalid = Object.keys(checks).filter((n) => !validate(n));
+      if (invalid.length) {
+        (form.elements.namedItem(invalid[0]) as HTMLElement).focus();
+        return;
+      }
+
+      const data = {
+        nombre: (form.elements.namedItem('nombre') as HTMLInputElement).value.trim(),
+        correo: (form.elements.namedItem('correo') as HTMLInputElement).value.trim(),
+        telefono: (form.elements.namedItem('telefono') as HTMLInputElement).value.trim(),
+        solicitud: (form.elements.namedItem('solicitud') as HTMLTextAreaElement).value.trim(),
+        pagina: location.pathname,
+      };
+      const key = form.dataset.key;
+
+      if (!key) {
+        // Sin servicio de envío configurado: abre el correo con el mensaje ya escrito.
+        const subject = `Solicitud de cotización — ${data.nombre}`;
+        const body = [
+          `Nombre: ${data.nombre}`,
+          `Correo: ${data.correo}`,
+          `Teléfono: ${data.telefono}`,
+          '',
+          'Solicitud:',
+          data.solicitud,
+        ].join('\n');
+        location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        status.textContent = 'Se abrió su programa de correo con la solicitud lista. Solo pulse «Enviar».';
+        return;
+      }
+
+      button.disabled = true;
+      label.textContent = 'Enviando…';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: key,
+            subject: `Solicitud de cotización — ${data.nombre}`,
+            from_name: 'Web CI Quality Group',
+            // Al pulsar «Responder» en el correo, la respuesta va a quien escribió.
+            replyto: data.correo,
+            botcheck: (form.elements.namedItem('botcheck') as HTMLInputElement).checked,
+            Nombre: data.nombre,
+            Correo: data.correo,
+            Teléfono: data.telefono,
+            Solicitud: data.solicitud,
+            'Página de origen': data.pagina,
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message || String(res.status));
+        form.reset();
+        Object.keys(checks).forEach((n) => (form.elements.namedItem(n) as HTMLElement).removeAttribute('aria-invalid'));
+        status.textContent = 'Recibimos su solicitud. Le responderemos pronto a su correo o teléfono.';
+      } catch {
+        status.classList.add('is-error');
+        status.textContent =
+          'No pudimos enviar la solicitud. Inténtelo de nuevo o escríbanos por WhatsApp al 302 312 0099.';
+      } finally {
+        button.disabled = false;
+        label.textContent = 'Enviar solicitud';
+      }
+    });
+  }
+</script>

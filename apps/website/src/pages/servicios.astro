@@ -1,0 +1,35 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHero from '../components/PageHero.astro';
+import HScroll from '../components/motion/HScroll.astro';
+import { lineas } from '../data/lineas';
+---
+
+<Page
+  title="Servicios — CI Quality Group"
+  description="Manufactura, valorización de residuos, servicios ambientales y servicios industriales: cuatro servicios, un mismo estándar."
+>
+  <PageHero
+    eyebrow="Servicios"
+    title="Cuatro servicios, un mismo estándar"
+    tagline="Manufactura, valorización, servicios ambientales y servicios industriales complementarios — integrados bajo un mismo estándar de economía circular."
+    breadcrumb={[
+      { label: 'Inicio', href: '/' },
+      { label: 'Servicios', href: '/servicios' },
+    ]}
+    media={{ label: 'foto / video de la operación', image: '/images/lineas-hero.jpg' }}
+    cta={{ label: 'Cotiza', href: '#cotiza' }}
+  />
+  <HScroll
+    title="Nuestros servicios"
+    lead="Cuatro servicios bajo un mismo estándar de economía circular."
+    items={lineas.map((l) => ({
+      value: l.num,
+      title: l.title,
+      body: l.summary,
+      image: l.media.image,
+      href: `/${l.slug}`,
+      linkLabel: 'Ver el servicio',
+    }))}
+  />
+</Page>

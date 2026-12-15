@@ -1,85 +1,135 @@
 ---
+import TruckRoad from '../motion/TruckRoad.astro';
+import Arrow from '../motion/Arrow.astro';
+
 const stats = [
-  { value: '4', label: 'Líneas integradas' },
-  { value: '+30', label: 'Vagones y equipos propios' },
-  { value: '1.300 m²', label: 'Bodega propia' },
+  { count: 4, label: 'Servicios integrados' },
+  { count: 30, prefix: '+', label: 'Vagones y equipos propios' },
+  { count: 1300, suffix: ' m²', label: 'Bodega propia' },
 ];
+const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 ---
 
 <section class="ci-hero" id="top">
-  <!-- Fondo de video de la operación (loop, sin audio). El poster (primer frame)
-       se ve al instante mientras carga y en navegadores que bloqueen el autoplay.
-       El overlay oscuro encima garantiza la legibilidad del texto. -->
-  <video
-    class="ci-hero__video"
-    autoplay
-    muted
-    loop
-    playsinline
-    preload="auto"
-    poster="/videos/hero-poster.jpg"
-  >
-    <source src="/videos/hero.webm" type="video/webm" />
-    <source src="/videos/hero.mp4" type="video/mp4" />
-  </video>
+  <!-- Video de la operación (loop, sin audio) con parallax suave. -->
+  <div class="ci-hero__media">
+    <video
+      class="ci-hero__video"
+      data-parallax="0.3"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster="/videos/hero-poster.jpg"
+    >
+      <source src="/videos/hero.webm" type="video/webm" />
+      <source src="/videos/hero.mp4" type="video/mp4" />
+    </video>
+  </div>
 
   <div class="ci-hero__overlay"></div>
   <div class="ci-hero__glow"></div>
   <span class="ci-hero__bar" aria-hidden="true"></span>
 
-  <div class="ci-container ci-hero__content">
-    <h1 class="ci-hero__title">
+  <div class="ci-container ci-hero__content" data-scroll-out>
+    <h1 class="ci-hero__title" data-split style="--d:150ms">
       Convertimos el <span class="ci-hero__accent">residuo industrial</span> en valor
     </h1>
 
-    <p class="ci-hero__lead">
-      CI Quality Group integra manufactura, valorización de residuos, gestión ambiental
-      y servicios industriales complementarios bajo una sola lógica: devolver al ciclo
-      productivo lo que otros descartan.
-    </p>
+    <!-- Párrafo y botones a la izquierda; sello EPA a la derecha, alineado con ellos
+         (arriba de la vía de camiones para no chocar con el camión ni su descripción). -->
+    <div class="ci-hero__mid">
+      <div class="ci-hero__intro">
+        <p class="ci-hero__lead" data-reveal style="--d:650ms">
+          CI Quality Group integra manufactura, valorización de residuos, gestión ambiental
+          y servicios industriales complementarios bajo una sola lógica: devolver al ciclo
+          productivo lo que otros descartan.
+        </p>
 
-    <div class="ci-hero__stats">
+        <div class="ci-hero__ctas" data-reveal style="--d:850ms">
+          <a class="ci-hero__btn ci-hero__btn--primary" href="#cotiza">Cotiza</a>
+          <a class="ci-hero__btn ci-hero__btn--ghost" href="/servicios">Ver servicios <Arrow class="ci-hero__btn-ar" /></a>
+        </div>
+      </div>
+
+      <aside class="ci-cert" aria-label="Certificación ambiental" data-reveal="right" style="--d:1100ms">
+        <svg class="ci-cert__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="currentColor"></path>
+          <path d="m8.5 12.2 2.4 2.4 4.6-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div>
+          <p class="ci-cert__title">Gestor inscrito ante el EPA Cartagena</p>
+          <p class="ci-cert__text">Recolección y transporte de aceite de cocina usado (ACU), desde septiembre de 2024.</p>
+          <a class="ci-cert__link" href="https://sigob.cartagena.gov.co/SeguimientoCorrespondencia?ID=IIEUK3wT82QZR50eUAVvoQ==" target="_blank" rel="noopener noreferrer">
+            Verificar certificado <Arrow size={18} />
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Cierre del hero: cifras -->
+    <div class="ci-hero__foot">
+    <div class="ci-hero__stats" data-stagger style="--d:1000ms">
       {
         stats.map((s) => (
           <div class="ci-hero__stat">
-            <span class="ci-hero__stat-value">{s.value}</span>
+            <span
+              class="ci-hero__stat-value"
+              data-count={s.count}
+              data-count-delay="1.1"
+              data-duration="2.6"
+              data-prefix={s.prefix ?? ''}
+              data-suffix={s.suffix ?? ''}
+            >
+              {s.prefix}
+              {fmt(s.count)}
+              {s.suffix}
+            </span>
             <span class="ci-hero__stat-label">{s.label}</span>
           </div>
         ))
       }
     </div>
+
+    </div>
   </div>
+
+  <TruckRoad size="lg" class="ci-hero__road" />
 </section>
 
 <style>
   .ci-hero {
     position: relative;
-    min-height: 92vh;
+    /* El hero cabe en la primera pantalla con la vía de camiones visible. */
+    min-height: calc(100svh - 76px);
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
     overflow: hidden;
     background: var(--graphite);
   }
 
-  .ci-hero__video {
+  .ci-hero__media {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     z-index: 0;
+    overflow: hidden;
+  }
+  .ci-hero__video {
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+    animation: ci-kenburns 14s var(--ease-out) both;
   }
 
   .ci-hero__overlay {
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(
-      90deg,
-      rgba(13, 13, 13, 0.92) 0%,
-      rgba(13, 13, 13, 0.74) 46%,
-      rgba(13, 13, 13, 0.5) 100%
-    );
+    background:
+      linear-gradient(180deg, transparent 55%, rgba(13, 13, 13, 0.9) 100%),
+      linear-gradient(90deg, rgba(13, 13, 13, 0.92) 0%, rgba(13, 13, 13, 0.72) 46%, rgba(13, 13, 13, 0.45) 100%);
   }
 
   .ci-hero__glow {
@@ -91,11 +141,7 @@ const stats = [
     max-width: 90vw;
     z-index: 1;
     pointer-events: none;
-    background: radial-gradient(
-      circle,
-      rgba(58, 140, 47, 0.3),
-      transparent 66%
-    );
+    background: radial-gradient(circle, rgba(58, 140, 47, 0.34), transparent 66%);
   }
 
   .ci-hero__bar {
@@ -106,94 +152,233 @@ const stats = [
     width: 6px;
     z-index: 2;
     background: var(--ci-green);
+    transform-origin: 50% 0;
+    animation: ci-hero-bar 1.4s var(--ease-io) both;
   }
 
   .ci-hero__content {
     position: relative;
     z-index: 3;
-    padding-block: 120px;
+    padding-block: clamp(24px, 3vh, 56px) 170px;
   }
 
-  .ci-hero__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    border: 1px solid rgba(58, 140, 47, 0.5);
-    border-radius: var(--r-pill);
-    padding: 8px 16px;
-    font-size: 12.5px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--pale-text);
-  }
-
-  .ci-hero__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ci-green);
-  }
 
   .ci-hero__title {
-    margin: 26px 0 0;
-    font-size: clamp(42px, 6.6vw, 88px);
-    line-height: 1.03;
+    margin: 0;
+    font-size: clamp(38px, 6.2vw, 88px);
+    line-height: 1.02;
     font-weight: bold;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     color: var(--white);
-    max-width: 15ch;
+    max-width: 22ch;
   }
-
   .ci-hero__accent {
-    color: var(--ci-green);
+    color: #4FA33E;
   }
 
   .ci-hero__lead {
     margin: 24px 0 0;
-    font-size: clamp(17px, 1.6vw, 21px);
+    font-size: clamp(20px, 1.9vw, 24px);
     line-height: 1.6;
     color: var(--on-dark-3);
     max-width: 60ch;
   }
 
-  /* Stats */
+  .ci-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .ci-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 28px;
+    font-size: 19px;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: var(--r-btn);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .ci-hero__btn :global(.ci-hero__btn-ar) {
+    transition: transform 0.25s var(--ease-out);
+  }
+  .ci-hero__btn:hover :global(.ci-hero__btn-ar) {
+    transform: translateX(4px);
+  }
+  .ci-hero__btn--primary {
+    background: var(--ci-green);
+    color: var(--white);
+    box-shadow: var(--sh-cta);
+  }
+  .ci-hero__btn--primary:hover {
+    background: var(--green-deep);
+  }
+  .ci-hero__btn--ghost {
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .ci-hero__btn--ghost:hover {
+    border-color: var(--green-light);
+    color: var(--green-light);
+  }
+
   .ci-hero__stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 48px;
-    margin-top: 46px;
+    gap: 36px;
+    margin-top: 40px;
   }
-
   .ci-hero__stat {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    padding-left: 16px;
+    border-left: 2px solid var(--ci-green);
   }
-
   .ci-hero__stat-value {
-    font-size: 34px;
+    font-size: clamp(34px, 3.6vw, 48px);
     font-weight: bold;
     color: var(--white);
     line-height: 1;
   }
-
   .ci-hero__stat-label {
-    font-size: 13px;
+    max-width: 17ch;
+    font-size: 17px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--on-dark-1);
   }
 
+
+  .ci-hero__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px 48px;
+    margin-top: 30px;
+  }
+  .ci-hero__foot .ci-hero__stats {
+    margin-top: 0;
+  }
+
+  /* Fila central: párrafo + botones a la izquierda, sello a la derecha */
+  .ci-hero__mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 28px 56px;
+  }
+  .ci-cert {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    width: 360px;
+    margin-top: 24px;
+    padding: 22px 24px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    color: var(--graphite);
+  }
+  .ci-cert__icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    color: var(--ci-green);
+  }
+  .ci-cert__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.25;
+  }
+  .ci-cert__text {
+    margin: 6px 0 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+  .ci-cert__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--green-deep);
+    text-underline-offset: 3px;
+  }
+  .ci-cert__link:hover {
+    color: var(--graphite);
+  }
+  /* Pantallas medianas y móvil: el sello pasa debajo de los botones */
+  @media (max-width: 1100px) {
+    .ci-hero__mid {
+      grid-template-columns: 1fr;
+    }
+    .ci-cert {
+      width: min(420px, 100%);
+      margin-top: 0;
+    }
+  }
+
+  .ci-hero :global(.ci-hero__road) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+  }
+
+  @keyframes ci-hero-bar {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+
   @media (max-width: 640px) {
+    .ci-hero {
+      min-height: calc(100svh - 64px);
+    }
     .ci-hero__content {
-      padding-block: 84px;
+      padding-block: 40px 260px;
     }
+    /* En móvil, las cifras van en lista: cifra grande a la izquierda y su etiqueta al lado. */
     .ci-hero__stats {
-      gap: 28px 40px;
-      margin-top: 52px;
+      display: grid;
+      gap: 14px;
+      margin-top: 32px;
     }
-    /* El video landscape encuadra mal en retrato: lo tratamos como textura de fondo.
-       Overlay vertical (oscuro arriba/abajo) para que el claim se lea sin recortes raros. */
+    .ci-hero__stat {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding-left: 14px;
+    }
+    .ci-hero__stat-value {
+      flex: 0 0 auto;
+      min-width: 132px;
+      font-size: 32px;
+      white-space: nowrap;
+    }
+    .ci-hero__stat-label {
+      font-size: 16px;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+    .ci-hero__ctas {
+      margin-top: 24px;
+    }
+    .ci-hero__lead {
+      font-size: 19.5px;
+      margin-top: 18px;
+    }
+    .ci-hero__btn {
+      padding: 14px 22px;
+    }
     .ci-hero__video {
       object-position: 50% 42%;
     }
@@ -203,10 +388,9 @@ const stats = [
         rgba(13, 13, 13, 0.86) 0%,
         rgba(13, 13, 13, 0.6) 40%,
         rgba(13, 13, 13, 0.72) 72%,
-        rgba(13, 13, 13, 0.92) 100%
+        rgba(13, 13, 13, 0.95) 100%
       );
     }
-    /* En móvil el glow no aporta y evita cualquier ruido/desborde. */
     .ci-hero__glow {
       display: none;
     }

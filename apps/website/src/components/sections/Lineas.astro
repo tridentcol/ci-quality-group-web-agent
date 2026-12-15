@@ -1,37 +1,46 @@
 ---
+/**
+ * Servicios de la portada: paneles de foto que se expanden.
+ * Escritorio: los 4 servicios lado a lado a toda altura; el activo se ensancha y
+ * muestra descripción y enlace, los demás quedan estrechos con número y nombre.
+ * Se cambia al pasar el ratón, con clic o con el teclado (foco).
+ * Móvil: una tarjeta de foto por servicio, todas con su texto visible.
+ * Sin JS: todos los paneles se ven con su contenido (el primero abierto).
+ */
 import { lineas } from '../../data/lineas';
-
-interface Props {
-  /** Ocultar el encabezado (cuando la página ya trae un hero con el título). */
-  hideHeading?: boolean;
-}
-const { hideHeading = false } = Astro.props;
+import Arrow from '../motion/Arrow.astro';
 ---
 
-<section class="ci-lineas" id="lineas">
-  <div class="ci-container">
-    {
-      !hideHeading && (
-        <div class="ci-lineas__head">
-          <div class="ci-lineas__head-left">
-            <span class="ci-badge">Líneas de negocio</span>
-            <h2 class="ci-lineas__title">Cuatro unidades, un mismo estándar</h2>
-          </div>
-        </div>
-      )
-    }
+<section class="sv" id="servicios" aria-labelledby="sv-title">
+  <div class="ci-container sv__head">
+    <h2 class="sv__title" id="sv-title" data-split>Cuatro servicios, un mismo estándar</h2>
+    <a class="sv__all" href="/servicios" data-reveal="fade">
+      Ver todos los servicios <Arrow />
+    </a>
+  </div>
 
-    <div class="ci-lineas__grid">
+  <div class="ci-container">
+    <div class="sv__panels" data-panels data-reveal style="--d:150ms">
       {
-        lineas.map((c) => (
-          <a class="ci-card" href={`/${c.slug}`}>
-            <div class="ci-card__media">
-              {c.media.image && <img src={c.media.image} alt="" loading="lazy" />}
-              <span class="ci-card__num">{c.num}</span>
+        lineas.map((l, i) => (
+          <article class:list={['sv__panel', { 'is-open': i === 0 }]} data-panel>
+            {l.media.image && <img class="sv__img" src={l.media.image} alt="" loading="lazy" />}
+            <span class="sv__shade" aria-hidden="true" />
+            <a class="sv__hit" href={`/${l.slug}`} aria-label={`${l.tag}: ver el servicio`} />
+            <div class="sv__content">
+              <span class="sv__num">{l.num}</span>
+              <h3 class="sv__name">{l.tag}</h3>
+              <div class="sv__more">
+                <div class="sv__more-inner">
+                  <p class="sv__lead">{l.title}</p>
+                  <p class="sv__text">{l.summary}</p>
+                  <span class="sv__link">
+                    Ver el servicio <Arrow />
+                  </span>
+                </div>
+              </div>
             </div>
-            <span class="ci-card__title">{c.title}</span>
-            <span class="ci-card__arrow" aria-hidden="true">→</span>
-          </a>
+          </article>
         ))
       }
     </div>
@@ -39,150 +48,222 @@ const { hideHeading = false } = Astro.props;
 </section>
 
 <style>
-  .ci-lineas {
+  .sv {
     padding-block: 104px;
+    scroll-margin-top: 76px;
   }
 
-  .ci-lineas__head {
+  .sv__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 40px;
     margin-bottom: 40px;
   }
-
-  .ci-lineas__head-left {
-    max-width: 640px;
-  }
-
-  .ci-badge {
-    display: inline-block;
-    background: var(--ci-green);
-    color: var(--white);
-    font-size: 12.5px;
+  .sv__title {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.05;
     font-weight: bold;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    padding: 7px 16px;
-    border-radius: var(--r-badge);
-  }
-
-  .ci-lineas__title {
-    margin: 20px 0 0;
-    font-size: clamp(30px, 4vw, 46px);
-    font-weight: bold;
-    line-height: 1.08;
+    letter-spacing: -0.02em;
     color: var(--graphite);
   }
-
-  .ci-lineas__grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* Tarjeta horizontal (enlace a la subpágina) */
-  .ci-card {
-    display: flex;
+  .sv__all {
+    display: inline-flex;
     align-items: center;
-    gap: 24px;
-    background: var(--white);
-    border: 1px solid var(--border-light);
-    border-radius: var(--r-card);
-    padding: 14px 30px 14px 14px;
-    box-shadow: var(--sh-card);
+    gap: 8px;
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--green-deep);
     text-decoration: none;
-    color: inherit;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
-  .ci-card:hover {
-    transform: translateX(4px);
-    box-shadow: var(--sh-card-hover);
-    border-color: var(--ci-green);
+  .sv__all :global(.ar) {
+    transition: transform 0.25s var(--ease-out);
+  }
+  .sv__all:hover :global(.ar) {
+    transform: translateX(5px);
   }
 
-  .ci-card__media {
-    position: relative;
-    flex: 0 0 auto;
-    width: 148px;
-    height: 100px;
-    border-radius: 10px;
-    overflow: hidden;
+  /* Paneles (escritorio) */
+  .sv__panels {
+    display: flex;
+    gap: 14px;
+    height: min(72vh, 620px);
+    min-height: 460px;
   }
-  .ci-card__media img {
+  .sv__panel {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--graphite);
+    color: var(--white);
+    transition: flex-grow 0.7s var(--ease-out);
+  }
+  .sv__panel.is-open {
+    flex-grow: 2.3;
+  }
+  .sv__img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
+    transform: scale(1.08);
+    transition: transform 1.2s var(--ease-out);
   }
-  .ci-card:hover .ci-card__media img {
-    transform: scale(1.06);
+  .sv__panel.is-open .sv__img {
+    transform: scale(1);
   }
-
-  .ci-card__num {
+  .sv__shade {
     position: absolute;
-    left: 8px;
-    top: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: rgba(13, 13, 13, 0.55);
-    backdrop-filter: blur(2px);
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: bold;
-    color: var(--white);
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13, 13, 13, 0.15) 0%, rgba(13, 13, 13, 0.45) 45%, rgba(13, 13, 13, 0.92) 100%);
+    transition: background 0.6s ease;
+  }
+  .sv__panel:not(.is-open) .sv__shade {
+    background: linear-gradient(180deg, rgba(13, 13, 13, 0.45) 0%, rgba(13, 13, 13, 0.82) 100%);
+  }
+  /* Toda la tarjeta enlaza al servicio */
+  .sv__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+  }
+  .sv__hit:focus-visible {
+    outline: 3px solid var(--green-light);
+    outline-offset: -3px;
   }
 
-  .ci-card__title {
-    flex: 1;
-    font-size: 22px;
+  .sv__content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: clamp(20px, 2.2vw, 34px);
+    pointer-events: none;
+  }
+  .sv__num {
+    display: block;
+    font-size: clamp(40px, 4vw, 60px);
+    line-height: 1;
     font-weight: bold;
-    color: var(--graphite);
+    letter-spacing: -0.03em;
+    color: var(--green-light);
+  }
+  .sv__name {
+    margin: 8px 0 0;
+    font-size: clamp(20px, 1.6vw, 24px);
+    line-height: 1.15;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  /* Descripción: se despliega al abrir el panel (sin animar alturas a mano). */
+  .sv__more {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.6s var(--ease-out), opacity 0.4s ease;
+  }
+  .sv__more-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sv__panel.is-open .sv__more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 0.15s;
+  }
+  /* Abierto: el nombre completo (sv__lead) reemplaza al corto (sv__name). */
+  .sv__panel.is-open .sv__name {
+    display: none;
+  }
+  .sv__lead {
+    margin: 8px 0 0;
+    max-width: 36ch;
+    font-size: clamp(22px, 2vw, 28px);
     line-height: 1.2;
-  }
-
-  .ci-card__arrow {
-    flex: 0 0 auto;
-    font-size: 18px;
     font-weight: bold;
-    color: var(--green-deep);
-    transition: transform 0.2s ease;
   }
-  .ci-card:hover .ci-card__arrow {
-    transform: translateX(4px);
+  .sv__text {
+    margin: 12px 0 0;
+    max-width: 52ch;
+    font-size: 19px;
+    line-height: 1.55;
+    color: #e3ebe1;
+  }
+  .sv__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--green-light);
   }
 
-  @media (max-width: 640px) {
-    .ci-lineas {
-      padding-block: 54px;
+  /* Móvil y tableta: tarjetas apiladas, todas abiertas */
+  @media (max-width: 900px) {
+    .sv {
+      padding-block: 64px;
     }
-    .ci-lineas__head {
-      margin-bottom: 24px;
+    .sv__panels {
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+      gap: 16px;
     }
-    .ci-lineas__title {
-      font-size: 25px;
-      margin-top: 12px;
+    .sv__panel,
+    .sv__panel.is-open {
+      flex: none;
+      min-height: 440px;
     }
-    .ci-lineas__grid {
-      gap: 10px;
+    .sv__more,
+    .sv__panel:not(.is-open) .sv__more {
+      grid-template-rows: 1fr;
+      opacity: 1;
     }
-    .ci-card {
-      gap: 14px;
-      padding: 10px 18px 10px 10px;
+    .sv__panel:not(.is-open) .sv__shade {
+      background: linear-gradient(180deg, rgba(13, 13, 13, 0.15) 0%, rgba(13, 13, 13, 0.5) 40%, rgba(13, 13, 13, 0.92) 100%);
     }
-    .ci-card__media {
-      width: 84px;
-      height: 64px;
+    .sv__panel:not(.is-open) .sv__img {
+      transform: none;
     }
-    .ci-card__num {
-      width: 24px;
-      height: 24px;
-      font-size: 11px;
-      left: 6px;
-      top: 6px;
+    .sv__name {
+      display: none;
     }
-    .ci-card__title {
-      font-size: 16.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sv__panel,
+    .sv__img,
+    .sv__more {
+      transition: none;
     }
   }
 </style>
+
+<script>
+  // Abre el panel bajo el ratón o con foco del teclado. En pantallas anchas, el primer
+  // toque en un panel cerrado lo abre; el segundo (ya abierto) navega al servicio.
+  document.querySelectorAll<HTMLElement>('[data-panels]').forEach((group) => {
+    const panels = Array.from(group.querySelectorAll<HTMLElement>('[data-panel]'));
+    const wide = window.matchMedia('(min-width: 901px)');
+    const open = (p: HTMLElement) => panels.forEach((x) => x.classList.toggle('is-open', x === p));
+    panels.forEach((p) => {
+      p.addEventListener('mouseenter', () => wide.matches && open(p));
+      p.addEventListener('focusin', () => open(p));
+      p.querySelector('a')?.addEventListener('click', (e) => {
+        if (wide.matches && !p.classList.contains('is-open')) {
+          e.preventDefault();
+          open(p);
+        }
+      });
+    });
+  });
+</script>

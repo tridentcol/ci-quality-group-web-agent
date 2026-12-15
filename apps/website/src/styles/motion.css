@@ -1,0 +1,156 @@
+/* ============================================================
+   CI Quality Group — Sistema de movimiento (global)
+   Lo controla src/scripts/motion.ts. Los estados ocultos solo
+   aplican con `html.js` (lo añade un script inline en <head>),
+   así sin JS todo el contenido se ve normal.
+   ============================================================ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* ---------- Reveal: data-reveal="up|left|right|zoom|fade|wipe" ---------- */
+html.js [data-reveal]:not(.is-in) {
+  opacity: 0;
+}
+html.js [data-reveal].is-in {
+  animation: ci-up 0.95s var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+html.js [data-reveal='left'].is-in { animation-name: ci-left; }
+html.js [data-reveal='right'].is-in { animation-name: ci-right; }
+html.js [data-reveal='zoom'].is-in { animation-name: ci-zoom; }
+html.js [data-reveal='fade'].is-in { animation-name: ci-fade; }
+html.js [data-reveal='wipe'].is-in {
+  animation-name: ci-wipe;
+  animation-duration: 1.2s;
+  animation-timing-function: var(--ease-io);
+}
+
+/* ---------- Stagger: los hijos entran uno tras otro ---------- */
+html.js [data-stagger]:not(.is-in) > * {
+  opacity: 0;
+}
+html.js [data-stagger].is-in > * {
+  animation: ci-up 0.85s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms));
+}
+html.js [data-stagger='zoom'].is-in > * { animation-name: ci-zoom; }
+html.js [data-stagger='left'].is-in > * { animation-name: ci-left; }
+
+/* ---------- Split: títulos que suben palabra por palabra ---------- */
+html.js [data-split]:not(.is-split) {
+  visibility: hidden;
+}
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.w__i {
+  display: inline-block;
+}
+html.js [data-split]:not(.is-in) .w__i {
+  transform: translate3d(0, 110%, 0);
+}
+html.js [data-split].is-in .w__i {
+  animation: ci-word 0.95s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms + var(--d, 0ms));
+}
+
+/* ---------- Texto que se enciende con el scroll ---------- */
+.is-scroll-text .sw {
+  opacity: 0.25;
+  transition: opacity 0.3s ease;
+}
+.is-scroll-text .sw.is-lit {
+  opacity: 1;
+}
+
+/* ---------- Contadores ---------- */
+[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Barra de progreso de lectura ---------- */
+.ci-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: var(--ci-green);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--sp, 0));
+  pointer-events: none;
+}
+
+/* ---------- Respuesta inmediata al pulsar ---------- */
+.ci-hero__btn:active,
+.home-cta__btn:active,
+.ci-cta-btn:active,
+.ci-detail__cta-btn:active,
+.ci-phero__cta:active,
+.ci-lineas__arrow:active:not(:disabled),
+.ci-contact__cta:active {
+  transform: scale(0.97) !important;
+  transition: transform 100ms ease-out;
+}
+
+/* ---------- Pausa animaciones CSS fuera de pantalla ---------- */
+.is-offscreen,
+.is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes ci-up {
+  from { opacity: 0; transform: translate3d(0, 42px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ci-left {
+  from { opacity: 0; transform: translate3d(-70px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ci-right {
+  from { opacity: 0; transform: translate3d(70px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ci-zoom {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ci-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ci-wipe {
+  from { opacity: 1; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes ci-word {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: none; }
+}
+@keyframes ci-kenburns {
+  from { scale: 1.12; }
+  to { scale: 1; }
+}
+
+/* Menos movimiento: todo visible y quieto */
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal]:not(.is-in),
+  html.js [data-stagger]:not(.is-in) > * {
+    opacity: 1;
+  }
+  html.js [data-split]:not(.is-in) .w__i {
+    transform: none;
+  }
+  .ci-progress {
+    display: none;
+  }
+}

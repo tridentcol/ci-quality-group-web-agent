@@ -80,8 +80,19 @@ const jsonLd = {
       type="application/ld+json"
       set:html={JSON.stringify(jsonLd)}
     />
+
+    <!-- Activa los estados iniciales de animación solo si hay JS. Si el script de
+         movimiento no arranca en 2,5 s, se quita la clase y todo queda visible. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        var h = document.documentElement;
+        if (!h.classList.contains('motion-ready')) h.classList.remove('js');
+      }, 2500);
+    </script>
   </head>
   <body>
+    <div class="ci-progress" aria-hidden="true"></div>
     <slot />
     <ChatWidget />
     <script is:inline>
@@ -94,6 +105,9 @@ const jsonLd = {
       document.addEventListener('DOMContentLoaded', cqgToTop);
       window.addEventListener('load', cqgToTop);
       window.addEventListener('pageshow', cqgToTop);
+    </script>
+    <script>
+      import '../scripts/motion';
     </script>
   </body>
 </html>

@@ -38,11 +38,11 @@ redirigen. **Todo el contenido vive en subpáginas** (una por sección). Enlaces
 siempre limpios (sin fragmentos `#`).
 
 **Rutas (10 páginas estáticas):**
-- `/` — portada: `Hero` + `Portal` (tarjetas → subpáginas) + footer
-- `/lineas` — índice de líneas (PageHero + `Lineas` con `hideHeading`)
+- `/` — portada: `Hero` + cifras (`HScroll`) + «El ciclo» (`CycleStory`) + `Lineas` + `Clientes` (`#clientes`) + `Cotiza` + footer
+- `/servicios` — índice de servicios (antes `/lineas`, que redirige aquí) (PageHero + `Lineas` con `hideHeading`)
 - `/manufactura`, `/valorizacion`, `/servicios-ambientales`, `/servicios-industriales` —
   detalle de línea (ruta dinámica `src/pages/[linea].astro` + `getStaticPaths` desde `data/lineas.ts`)
-- `/clientes` — referencias (PageHero + `Clientes`)
+- Clientes: sección `#clientes` de la portada (la antigua página `/clientes` redirige ahí, ver `vercel.json`)
 - `/nosotros`, `/contacto` — páginas dedicadas
 - `/404`
 
@@ -55,21 +55,21 @@ siempre limpios (sin fragmentos `#`).
 - `src/data/lineas.ts` — **contenido de las 4 líneas** (fuente única para portada y detalle)
 - `src/components/PageHero.astro` — hero de subpágina (media real o placeholder + migas)
 - `src/components/layout/` — `Header.astro` (nav con menú hamburguesa móvil), `Footer.astro`
-- `src/components/sections/` — `Hero`, `Portal` (tarjetas de la portada → subpáginas),
-  `Lineas` (tarjetas → enlazan a las subpáginas de línea), `Clientes`, `Contacto`
+- `src/components/sections/` — `Hero`,
+  `Lineas` (carrusel de líneas), `Clientes`, `Cotiza` (bloque de contacto y cotización, id="cotiza", en todas las páginas)
 - `src/components/CircularArrow.astro` — ícono de marca
 - `src/components/chat/` — `ChatWidget.astro` (burbuja) + `chat-config.ts`
 - `src/styles/globals.css` — tokens de diseño + reset
 - `public/videos/` — `hero.mp4`/`hero.webm`/`hero-poster.jpg` (video del hero, entregado)
 - `public/images/` — fotos por página (algunas PENDIENTES del cliente; hoy placeholders)
 
-> Nav: enlaces absolutos y limpios (`/lineas`, `/clientes`, `/nosotros`, `/contacto`, sin
+> Nav: enlaces absolutos y limpios (`/servicios`, `/#clientes`, `/nosotros`, botón «Cotiza» → `#cotiza`; sin
 > fragmentos `#`) para funcionar desde cualquier página. Cada subpágina usa `Page.astro` + `PageHero`.
 
 ## Orden de secciones
 
-Portada (`/`): Header sticky · Hero (video de fondo) · Portal (tarjetas hacia `/lineas`,
-`/clientes`, `/nosotros`, `/contacto`) · Footer. Cada subpágina: Header · `PageHero` ·
+Portada (`/`): Header sticky · Hero (video + camiones) · Cifras · El ciclo · Líneas · Clientes ·
+Cotiza · Footer. Cada subpágina: Header · `PageHero` ·
 contenido propio de la sección · Footer.
 
 ## Breakpoints
@@ -105,6 +105,8 @@ contenido propio de la sección · Footer.
 |----------|-------------|
 | `PUBLIC_SITE_URL` | URL pública (canonical / OG). Default `https://ci-quality-group.com` |
 | `PUBLIC_CONTACT_EMAIL` | Correo de contacto mostrado. Placeholder `contacto@ci-quality-group.com` |
+| `PUBLIC_WEB3FORMS_KEY` | Clave de Web3Forms del formulario «Cotiza» (llega a gerencia@ciqualitygroup.com). Sin ella, el formulario usa mailto |
+| `PUBLIC_COTIZA_EMAIL` | Correo del respaldo mailto del formulario. Default `gerencia@ciqualitygroup.com` |
 
 ## Deploy (Vercel)
 

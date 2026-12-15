@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* ============================================================
    CI Quality Group — Design tokens (fuente de verdad: handoff)
@@ -59,6 +60,8 @@ html {
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
+  font-size: 19px; /* base legible: público adulto mayor */
+  font-size: 18px; /* base legible: público mayor */
   color: var(--graphite);
   background: var(--white);
   line-height: 1.5;

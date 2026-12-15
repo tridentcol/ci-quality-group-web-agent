@@ -1,0 +1,357 @@
+---
+/**
+ * Vía con camiones que pasan UNO POR UNO: cada camión entra, frena, una línea
+ * blanca sube desde su techo hasta la descripción del servicio que representa,
+ * la descripción se recoge y el camión sale. Luego entra el siguiente.
+ *  - size "lg": base del hero de la portada, con descripciones
+ *  - size "sm": franja sobre el footer, sin descripciones
+ * Los textos salen del contenido real de src/data/lineas.ts (sin afirmaciones nuevas).
+ */
+import Truck from './Truck.astro';
+
+interface Props {
+  size?: 'lg' | 'sm';
+  class?: string;
+}
+const { size = 'lg', class: className } = Astro.props;
+const labels = size === 'lg';
+
+const trucks = [
+  {
+    type: 'volqueta',
+    tone: 'green',
+    title: 'Valorización de chatarra',
+    text: 'Compramos y recogemos material ferroso y no ferroso en su planta.',
+  },
+  {
+    type: 'plataforma',
+    tone: 'white',
+    title: 'Lámina PPGL galvalume',
+    text: 'Fabricada por nosotros, conformada en frío desde bobina.',
+  },
+  {
+    type: 'ampliroll',
+    tone: 'green',
+    title: 'Residuos y aceite de cocina usado',
+    text: 'Inscritos ante el EPA Cartagena como gestor de ACU.',
+  },
+  {
+    type: 'cisterna',
+    tone: 'white',
+    title: 'Aguas residuales y lodos',
+    text: 'Recolección y limpieza de trampas de grasa y fosas sépticas.',
+  },
+] as const;
+---
+
+<div class:list={['rd', `rd--${size}`, className]} data-road aria-hidden="true">
+  <svg class="rd__sky" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">
+    <g fill="currentColor">
+      <path d="M0 120 V78 L40 62 L80 78 V120 Z"></path>
+      <rect x="86" y="70" width="96" height="50"></rect>
+      <path d="M86 70 L134 52 L182 70 Z"></path>
+      <rect x="204" y="30" width="12" height="90"></rect>
+      <rect x="226" y="46" width="10" height="74"></rect>
+      <rect x="196" y="74" width="70" height="46"></rect>
+      <rect x="300" y="54" width="30" height="66" rx="14"></rect>
+      <rect x="336" y="46" width="30" height="74" rx="14"></rect>
+      <rect x="372" y="58" width="30" height="62" rx="14"></rect>
+      <rect x="296" y="50" width="110" height="5"></rect>
+      <rect x="440" y="64" width="150" height="56"></rect>
+      <path d="M440 64 l25 -14 v14 l25 -14 v14 l25 -14 v14 l25 -14 v14 l25 -14 v14 l25 -14 v14 Z"></path>
+      <path d="M640 120 V40 h6 V120 Z M700 120 V40 h6 V120 Z M620 36 H790 v7 H620 Z M640 60 l66 -20 v4 l-66 20 Z"></path>
+      <rect x="760" y="43" width="3" height="34"></rect>
+      <rect x="752" y="77" width="20" height="10"></rect>
+      <rect x="800" y="96" width="60" height="24"></rect>
+      <rect x="866" y="96" width="60" height="24"></rect>
+      <rect x="828" y="72" width="60" height="24"></rect>
+      <path d="M950 120 V82 a32 10 0 0 1 64 0 V120 Z"></path>
+      <path d="M1022 120 V92 a24 8 0 0 1 48 0 V120 Z"></path>
+      <rect x="1090" y="66" width="110" height="54"></rect>
+      <path d="M1090 66 L1145 48 L1200 66 Z"></path>
+      <rect x="1104" y="22" width="9" height="44"></rect>
+    </g>
+  </svg>
+
+  <div class="rd__asphalt"><span class="rd__line"></span></div>
+
+  <div class="rd__lane">
+    {
+      trucks.map((t) => (
+        <div class="rd__truck" data-road-truck>
+          {labels && (
+            <div class="rd__callout" data-road-callout>
+              <div class="rd__label">
+                <strong class="rd__label-title">{t.title}</strong>
+                <span class="rd__label-text">{t.text}</span>
+              </div>
+            </div>
+          )}
+          <Truck type={t.type} tone={t.tone} />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .rd {
+    --truck-w: 230px;
+    --h: 250px;
+    position: relative;
+    height: var(--h);
+    overflow: hidden;
+    pointer-events: none;
+    color: #0a0a0a;
+  }
+  .rd--sm {
+    --truck-w: 160px;
+    --h: 132px;
+    color: #1e1e1e;
+  }
+
+  .rd__sky {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 46px;
+    width: 100%;
+    height: 150px;
+    opacity: 0.92;
+  }
+  .rd--sm .rd__sky {
+    bottom: 32px;
+    height: 100px;
+  }
+
+  .rd__asphalt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46px;
+    background: #161616;
+    border-top: 2px solid #2a2a2a;
+  }
+  .rd--sm .rd__asphalt {
+    height: 32px;
+  }
+  .rd__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    margin-top: -1.5px;
+    background: repeating-linear-gradient(90deg, #eaf5e8 0 34px, transparent 34px 70px);
+    opacity: 0.35;
+  }
+
+  .rd__lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+  }
+  .rd--sm .rd__lane {
+    bottom: 4px;
+  }
+
+  /* Cada camión espera fuera de la vía (a la izquierda) hasta que le toca. */
+  .rd__truck {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--truck-w);
+    transform: translate3d(calc(var(--truck-w) * -1.2), 0, 0);
+    will-change: transform;
+  }
+  .rd__truck.is-parked :global(.tk-wheel) {
+    animation-play-state: paused;
+  }
+
+  /* Línea blanca + descripción, anclada al techo del camión.
+     Una sola línea continua (::before) desde el camión hasta arriba del texto. */
+  .rd__callout {
+    --stem: 34px;
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin-bottom: 4px;
+    padding: 0 0 var(--stem) 18px;
+  }
+  .rd__callout::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .rd__callout::after {
+    /* punto donde la línea toca el camión */
+    content: '';
+    position: absolute;
+    left: -5px;
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    transform: scale(0);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .rd__label {
+    width: max-content;
+    max-width: min(360px, calc(100vw - 2 * var(--gutter)));
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.55s var(--ease-io);
+  }
+  .rd__label-title {
+    display: block;
+    font-size: 21px;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .rd__label-text {
+    display: block;
+    margin-top: 4px;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--on-dark-3);
+    white-space: normal;
+  }
+  .rd__callout.is-open::after {
+    transform: scale(1);
+  }
+  .rd__callout.is-open::before {
+    transform: scaleY(1);
+    transition-delay: 0.1s;
+  }
+  .rd__callout.is-open .rd__label {
+    clip-path: inset(0 0 0 0);
+    transition-delay: 0.5s;
+  }
+
+  @media (max-width: 720px) {
+    .rd {
+      --truck-w: 160px;
+      --h: 250px;
+    }
+    .rd--sm {
+      --truck-w: 120px;
+      --h: 108px;
+    }
+    .rd__sky {
+      height: 110px;
+    }
+    /* En móvil la descripción sale desde el borde izquierdo del camión. */
+    .rd__callout {
+      left: 18px;
+      --stem: 34px;
+    }
+    .rd__label {
+      /* deja libre la esquina del botón de chat */
+      max-width: calc(100vw - var(--gutter) - 18px - 96px);
+    }
+    .rd__label-title {
+      font-size: 19px;
+    }
+    .rd__label-text {
+      font-size: 17px;
+    }
+  }
+</style>
+
+<script>
+  import { animate } from 'motion';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  /** Espera mientras la vía no se vea (ahorra CPU y nadie se pierde un camión). */
+  function visibility(el: Element) {
+    let inView = false;
+    let waiters: Array<() => void> = [];
+    const shown = () => inView && document.visibilityState !== 'hidden';
+    const flush = () => {
+      if (!shown()) return;
+      waiters.forEach((r) => r());
+      waiters = [];
+    };
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      flush();
+    }).observe(el);
+    document.addEventListener('visibilitychange', flush);
+    return () => (shown() ? Promise.resolve() : new Promise<void>((r) => waiters.push(r)));
+  }
+
+  async function run(road: HTMLElement) {
+    const trucks = Array.from(road.querySelectorAll<HTMLElement>('[data-road-truck]'));
+    const whenVisible = visibility(road);
+    const hasLabels = !!road.querySelector('[data-road-callout]');
+    let i = 0;
+
+    if (reduce) {
+      // Menos movimiento: un camión quieto en la vía y su descripción, cambiando cada 6 s.
+      for (;;) {
+        trucks.forEach((t, k) => {
+          t.style.transform = `translate3d(${parkX(road, t)}px,0,0)`;
+          t.style.opacity = k === i ? '1' : '0';
+          t.classList.add('is-parked');
+          t.querySelector('[data-road-callout]')?.classList.toggle('is-open', k === i);
+        });
+        await wait(6000);
+        i = (i + 1) % trucks.length;
+      }
+    }
+
+    for (;;) {
+      await whenVisible();
+      const t = trucks[i];
+      const w = t.offsetWidth;
+      const vw = road.clientWidth;
+      const park = parkX(road, t);
+      const callout = t.querySelector('[data-road-callout]');
+
+      // Entra y frena.
+      t.classList.remove('is-parked');
+      await animate(t, { x: [-w * 1.2, park] }, { duration: hasLabels ? 3 : 4.5, ease: [0.16, 1, 0.3, 1] });
+      t.classList.add('is-parked');
+
+      // Línea blanca y descripción.
+      if (callout) {
+        callout.classList.add('is-open');
+        await wait(3600);
+        callout.classList.remove('is-open');
+        await wait(500);
+      } else {
+        await wait(900);
+      }
+
+      // Arranca y sale por la derecha.
+      t.classList.remove('is-parked');
+      await animate(t, { x: [park, vw + 40] }, { duration: hasLabels ? 2.4 : 3.5, ease: [0.5, 0, 0.75, 0] });
+      t.style.transform = `translate3d(${-w * 1.2}px,0,0)`;
+
+      await wait(700);
+      i = (i + 1) % trucks.length;
+    }
+  }
+
+  /** Dónde frena cada camión: a la derecha en escritorio (lejos del texto del hero), al inicio en móvil. */
+  function parkX(road: HTMLElement, t: HTMLElement) {
+    const vw = road.clientWidth;
+    if (vw <= 720) return 20;
+    const hasLabels = !!t.querySelector('[data-road-callout]');
+    return hasLabels ? Math.max(24, vw * 0.62 - t.offsetWidth / 2) : (vw - t.offsetWidth) / 2;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-road]').forEach((road) => void run(road));
+</script>
