@@ -488,13 +488,14 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
         fd.append('subject', subject);
         fd.append('from_name', 'Web CI Quality Group');
         // Al pulsar «Responder» en el correo, la respuesta va a quien escribió.
+        // Nombres de campo sin tildes: Web3Forms descompone las tildes en los nombres (no en los valores).
         fd.append('replyto', data.correo);
         if ((form.elements.namedItem('botcheck') as HTMLInputElement).checked) fd.append('botcheck', 'on');
         fd.append('Nombre', data.nombre);
         fd.append('Correo', data.correo);
-        fd.append('Teléfono', data.telefono);
+        fd.append('Telefono', data.telefono);
         fd.append('Solicitud', data.solicitud);
-        fd.append('Página de origen', data.pagina);
+        fd.append('Pagina de origen', data.pagina);
 
         const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
         const json = await res.json().catch(() => ({}));
