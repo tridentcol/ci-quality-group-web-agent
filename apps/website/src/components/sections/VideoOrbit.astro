@@ -1,0 +1,587 @@
+---
+/**
+ * Órbita de videos (reels propios de @ciqualitygroupcol) en la portada, entre Clientes y
+ * el bloque Cotiza. Sin URL ni ancla propia: solo vive aquí.
+ *
+ * Los tres videos son «planetas» en una órbita elíptica (sin línea visible): siempre se ven los
+ * tres. El del frente (abajo, al centro) es grande, nítido y se reproduce sin sonido (los
+ * reels traen subtítulos); los de atrás quedan más pequeños a izquierda y derecha.
+ * Al girar, los tres recorren la elipse a la vez cambiando de tamaño y profundidad.
+ *
+ * Se gira arrastrando (sigue al dedo y al soltar proyecta el impulso), con flechas, puntos,
+ * teclado o tocando un video de atrás. Al terminar el del frente, pasa al siguiente.
+ * Solo reproduce mientras la sección se ve. Con «menos movimiento» no hay autoplay ni flote.
+ */
+import Arrow from '../motion/Arrow.astro';
+
+const reels = [
+  { src: '/videos/reels/residuos.mp4', poster: '/videos/reels/residuos.jpg', title: 'Residuos con trazabilidad' },
+  { src: '/videos/reels/asbesto.mp4', poster: '/videos/reels/asbesto.jpg', title: 'El asbesto y su salud' },
+  { src: '/videos/reels/rcd-chatarra.mp4', poster: '/videos/reels/rcd-chatarra.jpg', title: 'RCD y chatarra en obra' },
+];
+const instagram = 'https://www.instagram.com/ciqualitygroupcol';
+---
+
+<section class="vo" aria-labelledby="vo-title">
+  <div class="ci-container vo__head">
+    <div>
+      <h2 class="vo__title" id="vo-title" data-split>Te lo explicamos en video</h2>
+      <p class="vo__lead" data-reveal style="--d:200ms">
+        Nuestro equipo cuenta, en menos de un minuto, cómo trabajamos.
+      </p>
+    </div>
+    <a class="vo__ig" href={instagram} target="_blank" rel="noopener noreferrer" data-reveal="fade">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"></rect>
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"></circle>
+      </svg>
+      Síguenos en Instagram
+    </a>
+  </div>
+
+  <div class="vo__stage" data-orbit tabindex="0" aria-roledescription="carrusel" aria-label="Videos de CI Quality Group">
+
+    {
+      reels.map((r) => (
+        <div class="vo__planet" data-orbit-card>
+          <div class="vo__float">
+            <video class="vo__video" src={r.src} poster={r.poster} muted playsinline preload="none" aria-label={r.title} />
+          </div>
+        </div>
+      ))
+    }
+
+    <button class="vo__sound" type="button" data-orbit-sound aria-pressed="false" aria-label="Activar sonido">
+      <svg class="vo__sound-off" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"></path>
+        <path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+      </svg>
+      <svg class="vo__sound-on" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"></path>
+        <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+      </svg>
+    </button>
+  </div>
+
+  <p class="vo__now" aria-live="polite">
+    {reels.map((r, i) => <span class:list={['vo__now-title', { 'is-on': i === 0 }]} data-orbit-title>{r.title}</span>)}
+  </p>
+
+  <div class="ci-container vo__controls">
+    <button class="vo__arrow" type="button" data-orbit-prev aria-label="Video anterior"><Arrow dir="left" size={22} /></button>
+    <div class="vo__dots">
+      {
+        reels.map((r) => (
+          <button class="vo__dot" type="button" data-orbit-dot aria-label={`Ver: ${r.title}`}>
+            <span>{r.title}</span>
+          </button>
+        ))
+      }
+    </div>
+    <button class="vo__arrow" type="button" data-orbit-next aria-label="Video siguiente"><Arrow size={22} /></button>
+  </div>
+</section>
+
+<style>
+  .vo {
+    padding-block: 104px 96px;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  .vo__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 40px;
+  }
+  .vo__title {
+    margin: 0;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.05;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    color: var(--graphite);
+  }
+  .vo__lead {
+    margin: 14px 0 0;
+    max-width: 44ch;
+    font-size: clamp(19px, 1.7vw, 22px);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .vo__ig {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 12px 24px;
+    border-radius: var(--r-btn);
+    background: var(--graphite);
+    color: var(--white);
+    font-size: 18px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .vo__ig svg {
+    width: 24px;
+    height: 24px;
+  }
+  .vo__ig:hover {
+    background: var(--ci-green);
+  }
+  .vo__ig:active {
+    transform: scale(0.97);
+  }
+
+  /* Escenario de la órbita */
+  .vo__stage {
+    --card-w: 280px;
+    position: relative;
+    height: calc(var(--card-w) * 16 / 9 + 90px);
+    margin-top: 32px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .vo__stage:active {
+    cursor: grabbing;
+  }
+  .vo__stage:focus-visible {
+    outline: 3px solid var(--ci-green);
+    outline-offset: 6px;
+    border-radius: 12px;
+  }
+
+  /* Planetas (videos), anclados por su base a la elipse */
+  .vo__planet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--card-w);
+    transform-origin: 50% 100%;
+    will-change: transform, opacity, filter;
+  }
+  .vo__float {
+    animation: vo-float 7s ease-in-out infinite;
+    animation-delay: var(--float-delay, 0s);
+  }
+  @keyframes vo-float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  .vo__video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: 24px;
+    background: var(--graphite);
+    box-shadow: 0 18px 40px rgba(13, 13, 13, 0.16);
+    pointer-events: none;
+    transition: box-shadow 0.6s ease;
+  }
+  .vo__planet.is-front .vo__video {
+    box-shadow: 0 40px 80px rgba(13, 13, 13, 0.28), 0 12px 24px rgba(13, 13, 13, 0.12);
+  }
+
+  /* Sonido: círculo discreto en la esquina del video del frente */
+  .vo__sound {
+    position: absolute;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(13, 13, 13, 0.62);
+    color: var(--white);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.2s ease, opacity 0.3s ease;
+  }
+  .vo__sound:hover {
+    background: rgba(13, 13, 13, 0.85);
+  }
+  .vo__sound svg {
+    width: 22px;
+    height: 22px;
+  }
+  .vo__sound .vo__sound-on,
+  .vo__sound[aria-pressed='true'] .vo__sound-off {
+    display: none;
+  }
+  .vo__sound[aria-pressed='true'] .vo__sound-on {
+    display: block;
+  }
+  .vo__sound:focus-visible {
+    outline: 3px solid var(--green-light);
+    outline-offset: 3px;
+  }
+  .vo__sound.is-moving {
+    opacity: 0;
+  }
+
+  /* Título del video del frente, con fundido al cambiar */
+  .vo__now {
+    display: grid;
+    margin: 4px 0 0;
+    text-align: center;
+  }
+  .vo__now-title {
+    grid-area: 1 / 1;
+    font-size: 21px;
+    font-weight: bold;
+    color: var(--graphite);
+    opacity: 0;
+    transform: translateY(6px);
+    /* Sale rápido... */
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .vo__now-title.is-on {
+    opacity: 1;
+    transform: none;
+    /* ...y el nuevo entra justo después, sin que se lean los dos a la vez. */
+    transition: opacity 0.45s ease 0.18s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
+  }
+
+  /* Controles */
+  .vo__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .vo__arrow {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1px solid var(--border-light);
+    background: var(--white);
+    color: var(--graphite);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .vo__arrow:hover {
+    background: var(--ci-green);
+    border-color: var(--ci-green);
+    color: var(--white);
+  }
+  .vo__arrow:active {
+    transform: scale(0.95);
+  }
+  .vo__dots {
+    display: flex;
+    gap: 10px;
+  }
+  .vo__dot {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--border-light);
+    cursor: pointer;
+    transition: background 0.3s ease, width 0.3s ease;
+  }
+  .vo__dot span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .vo__dot[aria-current='true'] {
+    width: 34px;
+    border-radius: 6px;
+    background: var(--ci-green);
+  }
+
+  @media (max-width: 640px) {
+    .vo {
+      padding-block: 64px;
+    }
+    .vo__stage {
+      --card-w: 200px;
+    }
+    .vo__now-title {
+      font-size: 19px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vo__float {
+      animation: none;
+    }
+    .vo__now-title {
+      transition: opacity 0.2s ease;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { animate } from 'motion';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-orbit]').forEach((stage) => {
+    const section = stage.closest('section')!;
+    const planets = Array.from(stage.querySelectorAll<HTMLElement>('[data-orbit-card]'));
+    const videos = planets.map((p) => p.querySelector('video')!);
+    const titles = Array.from(section.querySelectorAll<HTMLElement>('[data-orbit-title]'));
+    const dots = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-orbit-dot]'));
+    const soundBtn = section.querySelector<HTMLButtonElement>('[data-orbit-sound]')!;
+    const n = planets.length;
+    const step = 360 / n;
+    planets.forEach((p, i) => p.style.setProperty('--float-delay', `${-i * 2.3}s`));
+
+    // Geometría de la órbita (invisible): los videos recorren una elipse apoyados por su base.
+    let cx = 0, cy = 0, rx = 0, ry = 0, cardW = 0, cardH = 0;
+    const measure = () => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      cardW = planets[0].offsetWidth;
+      cardH = planets[0].offsetHeight;
+      const narrow = w < 700;
+      rx = narrow ? Math.min(w * 0.36, 150) : Math.min(w * 0.3, 380);
+      ry = narrow ? 26 : 44;
+      cx = w / 2;
+      cy = h - ry - 14; // la base del video del frente toca el borde delantero de la elipse
+    };
+
+    let angle = 0; // ángulo mostrado (grados)
+    let target = 0; // ángulo de reposo (múltiplo de `step`)
+    let inView = false;
+    let soundOn = false;
+    let front = -1;
+    let anim: { stop: () => void } | null = null;
+
+    const indexAt = (a: number) => (((Math.round(-a / step) % n) + n) % n);
+
+    // Coloca los tres videos sobre la elipse según `angle`.
+    const layout = () => {
+      planets.forEach((p, i) => {
+        const t = ((angle + i * step) * Math.PI) / 180;
+        const depth = Math.cos(t); // 1 = frente, -1 = fondo
+        const k = (depth + 1) / 2; // 0..1
+        const x = cx + rx * Math.sin(t);
+        const yBase = cy + ry * depth;
+        const s = 0.56 + 0.44 * k;
+        p.style.transform = `translate3d(${(x - cardW / 2).toFixed(2)}px, ${(yBase - cardH).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        p.style.zIndex = String(Math.round(10 + depth * 10));
+        p.style.opacity = (0.5 + 0.5 * k).toFixed(3);
+        p.style.filter = reduce ? '' : `blur(${((1 - k) * 2.2).toFixed(2)}px) saturate(${(0.7 + 0.3 * k).toFixed(2)})`;
+      });
+      // Botón de sonido: esquina inferior derecha del video del frente.
+      soundBtn.style.left = `${(cx + cardW / 2 - 64).toFixed(0)}px`;
+      soundBtn.style.top = `${(cy + ry - 64).toFixed(0)}px`;
+    };
+
+    const setFront = (f: number) => {
+      if (f === front) return;
+      front = f;
+      planets.forEach((p, i) => p.classList.toggle('is-front', i === f));
+      titles.forEach((t, i) => t.classList.toggle('is-on', i === f));
+      dots.forEach((d, i) => d.setAttribute('aria-current', i === f ? 'true' : 'false'));
+    };
+
+    const syncPlayback = () => {
+      const f = indexAt(target);
+      setFront(f);
+      videos.forEach((v, i) => {
+        if (i === f && inView && !reduce) {
+          if (v.preload === 'none') v.preload = 'auto';
+          v.muted = !soundOn;
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    };
+
+    // Muelle sin rebote (crítico) desde el ángulo actual, heredando la velocidad del gesto.
+    const springTo = (to: number, velocity = 0) => {
+      anim?.stop();
+      target = to;
+      syncPlayback();
+      if (reduce) {
+        angle = to;
+        layout();
+        return;
+      }
+      soundBtn.classList.add('is-moving');
+      anim = animate(angle, to, {
+        type: 'spring',
+        bounce: 0,
+        duration: 0.9,
+        velocity,
+        onUpdate: (v: number) => {
+          angle = v;
+          layout();
+        },
+        onComplete: () => soundBtn.classList.remove('is-moving'),
+      });
+    };
+
+    // Tras un gesto (arrastre o trackpad): si recorrió al menos un umbral pequeño, avanza al
+    // menos un video en esa dirección; si fue rápido, la proyección puede llevarlo más lejos.
+    const settleFrom = (gestureStart: number, projected: number, velocity: number) => {
+      const moved = angle - gestureStart;
+      let to = Math.round(projected / step) * step;
+      if (Math.abs(moved) >= 10) {
+        const dir = Math.sign(moved);
+        if ((to - gestureStart) * dir < step) to = gestureStart + dir * step;
+      }
+      springTo(to, velocity);
+    };
+
+    const goTo = (index: number) => {
+      const want = -index * step;
+      let delta = (want - target) % 360;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      springTo(target + delta);
+    };
+    const next = () => goTo((indexAt(target) + 1) % n);
+    const prev = () => goTo((indexAt(target) - 1 + n) % n);
+
+    section.querySelector('[data-orbit-next]')?.addEventListener('click', next);
+    section.querySelector('[data-orbit-prev]')?.addEventListener('click', prev);
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+    });
+    videos.forEach((v, i) => v.addEventListener('ended', () => i === indexAt(target) && next()));
+
+    soundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundBtn.setAttribute('aria-label', soundOn ? 'Silenciar' : 'Activar sonido');
+      const v = videos[indexAt(target)];
+      v.muted = !soundOn;
+      if (soundOn) v.play().catch(() => {});
+    });
+
+    // Arrastre: la órbita sigue al dedo 1:1; al soltar, proyecta el impulso al video más
+    // cercano y el muelle continúa con esa velocidad. Un toque sobre un video de atrás lo trae.
+    let startX = 0, startAngle = 0, gestureStart = 0, dragging = false, moved = false;
+    let samples: { x: number; t: number }[] = [];
+    const degPerPx = 0.3;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      samples = [{ x: e.clientX, t: e.timeStamp }];
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true;
+        anim?.stop(); // se agarra la órbita donde esté, sin saltos
+        gestureStart = target;
+        startAngle = angle - dx * degPerPx;
+        soundBtn.classList.add('is-moving');
+      }
+      if (!moved) return;
+      angle = startAngle + dx * degPerPx;
+      layout();
+      setFront(indexAt(angle));
+      samples.push({ x: e.clientX, t: e.timeStamp });
+      if (samples.length > 6) samples.shift();
+    });
+    const release = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        const hit = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>(
+          '[data-orbit-card]',
+        );
+        const i = hit ? planets.indexOf(hit) : -1;
+        if (i >= 0 && i !== indexAt(target)) goTo(i);
+        return;
+      }
+      const a = samples[0];
+      const b = samples[samples.length - 1];
+      const vx = b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0; // px/s
+      const vDeg = vx * degPerPx; // grados/s
+      const d = 0.996;
+      const projected = angle + ((vDeg / 1000) * d) / (1 - d);
+      settleFrom(gestureStart, projected, vDeg);
+    };
+    // Deslizamiento horizontal (dos dedos en el trackpad o rueda horizontal): la órbita sigue
+    // al gesto en tiempo real y, cuando el gesto termina, se asienta en el video más cercano.
+    let wheelTimer = 0;
+    let wheelVel = 0;
+    let lastWheel = 0;
+    let wheelStart = 0;
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // el scroll vertical sigue siendo de la página
+        e.preventDefault();
+        if (!wheelTimer) {
+          anim?.stop();
+          wheelStart = target;
+          soundBtn.classList.add('is-moving');
+        }
+        const dDeg = -e.deltaX * degPerPx;
+        const now = e.timeStamp;
+        const dt = Math.max(8, now - lastWheel);
+        wheelVel = (dDeg / dt) * 1000; // grados/s, para continuar con la misma velocidad
+        lastWheel = now;
+        angle += dDeg;
+        layout();
+        setFront(indexAt(angle));
+        clearTimeout(wheelTimer);
+        wheelTimer = window.setTimeout(() => {
+          wheelTimer = 0;
+          const v = Math.max(-400, Math.min(400, wheelVel * 0.3));
+          settleFrom(wheelStart, angle, v);
+        }, 120);
+      },
+      { passive: false },
+    );
+
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        syncPlayback();
+      },
+      { threshold: 0.25 },
+    ).observe(stage);
+
+    let rt = 0;
+    const relayout = () => {
+      measure();
+      layout();
+    };
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = window.setTimeout(relayout, 120);
+    });
+    window.addEventListener('load', relayout);
+
+    relayout();
+    syncPlayback();
+  });
+</script>
