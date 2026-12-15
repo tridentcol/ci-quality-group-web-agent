@@ -13,7 +13,10 @@
 import Arrow from '../motion/Arrow.astro';
 
 const to = import.meta.env.PUBLIC_COTIZA_EMAIL ?? 'gerencia@ciqualitygroup.com';
-const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+// Clave pública de Web3Forms (creada con gerencia@ciqualitygroup.com). Es pública por
+// diseño: viaja en el HTML y solo permite enviar a ese correo. Se deja como valor por
+// defecto para no depender del panel de Vercel; PUBLIC_WEB3FORMS_KEY, si existe, manda.
+const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || 'cde4e639-17e6-4522-ba13-51c2a939bb0d';
 const waText = encodeURIComponent('Hola, quiero cotizar un servicio con CI Quality Group.');
 const waHref = `https://wa.me/573023120099?text=${waText}`;
 const address = 'Kra 67 #9-315, vía principal Arroz Barato, Cartagena de Indias, Bolívar';
