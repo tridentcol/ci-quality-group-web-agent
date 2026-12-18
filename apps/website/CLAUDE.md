@@ -94,7 +94,6 @@ contenido propio de la sección · Footer.
 - **Video del hero** (`public/videos/hero.mp4|webm` + `hero-poster.jpg`). Ver
   `public/videos/README.md`.
 - **Foto "Quiénes somos"** (placeholder rayado en `src/pages/nosotros.astro`).
-- **Correo real** — `PUBLIC_CONTACT_EMAIL` (placeholder `contacto@ci-quality-group.com`).
 - **Dominio raíz** — `PUBLIC_SITE_URL` / `site` en `astro.config.mjs`.
 - **Página de privacidad (Ley 1581/2012)** — pendiente; añadir `/privacidad` + enlace en footer
   cuando el cliente entregue el texto legal (no está en el handoff visual).
@@ -104,7 +103,6 @@ contenido propio de la sección · Footer.
 | Variable | Descripción |
 |----------|-------------|
 | `PUBLIC_SITE_URL` | URL pública (canonical / OG). Default `https://ci-quality-group.com` |
-| `PUBLIC_CONTACT_EMAIL` | Correo de contacto mostrado. Placeholder `contacto@ci-quality-group.com` |
 | `PUBLIC_WEB3FORMS_KEY` | Clave de Web3Forms del formulario «Cotiza» (llega a gerencia@ciqualitygroup.com). Opcional: `Cotiza.astro` ya trae esa clave por defecto |
 | `PUBLIC_COTIZA_EMAIL` | Correo del respaldo mailto del formulario. Default `gerencia@ciqualitygroup.com` |
 
